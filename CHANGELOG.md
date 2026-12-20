@@ -1,0 +1,43 @@
+# Changelog
+
+## v1.0.0 - 2026-12-20
+
+### Offline launch and packaging
+
+- Added a local offline LSX authentication service and local mock Northstar master server.
+- Added local engine/Northstar patches so the offline mode starts without launching the real EA App.
+- Added automatic installation and backup of the modified bp-ort plugin and offline mods.
+- Added `一键切换正版与离线.bat` for switching between official Steam/EA App mode and offline Bot mode.
+- Added install check, stop, restore and cleanup scripts.
+
+### Bots and modes
+
+- TDM 6v6 with 11 bots and a full dropship intro for two-team `classic_mp` modes.
+- Pre-spawned dropship bots for TDM/TT and other compatible two-team modes.
+- Manual private-match mode with five lobby placeholder bots.
+- FFA team fix for TFFA / Amped Killrace, avoiding invalid teams 3–6.
+- Mode AI mapping for CTF/CTF Comp/Raid, CP and `hh`; generic combat AI elsewhere.
+- Per-team battery thief role using bp-ort simulation type 18, with health checks.
+- Bot loadout diversity across default Pilot 0–9 and Titan 0–6 loadouts.
+
+### AI improvements
+
+- Added script-level stuck detection and jump escape.
+- Added opening lane spread: nine lanes for 30 seconds, fading out near the target, to reduce bots walking in a single-file queue.
+- Fixed target-selection code that picked the farthest enemy instead of the nearest.
+- Fixed battery thief target selection and removed the incorrect friendly-titan fallback.
+- Fixed bp-ort obstacle-avoidance jump cooldown so `jump_hold` is not reset every frame.
+
+### Persistence
+
+- Added local pdata persistence via mock master endpoints.
+- Manual mode reads/writes `TF2BOT_Offline\persistence\<UID>.pdata` with `.bak` backups.
+- Added default placeholder pdata and reset instructions.
+
+### Known limitations
+
+- Requires Steam Titanfall 2 `v2_0_11_0` + Northstar `v1.31.16`.
+- Official mode requires a real EA App and Steam/EA login.
+- Full navmesh/pathfinding fixes remain incomplete.
+- Battery theft and riding behavior are still experimental.
+- Opening lane spread is not physical bot-bot collision avoidance; narrow corridors can still queue.

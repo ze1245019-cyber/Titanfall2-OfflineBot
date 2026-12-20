@@ -1,0 +1,15 @@
+{
+  "Name": "TF2BOT.OfflineIntroBots",
+  "Description": "Spawns bots during the match PickLoadout phase, keeps bot AI idle during the dropship intro, and seats them in the dropship",
+  "Version": "1.0.0",
+  "LoadPriority": 102,
+  "Scripts": [
+    {
+      "Path": "offline_intro_bots.gnut",
+      "RunOn": "SERVER && MP",
+      "ServerCallback": {
+        "After": "TF2BOT_OfflineIntroBots_AfterMapSpawn"
+      }
+    }
+  ]
+}

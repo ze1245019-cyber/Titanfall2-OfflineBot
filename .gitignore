@@ -1,0 +1,26 @@
+# Runtime-generated files
+TF2BOT_Offline/python/
+TF2BOT_Offline/pylibs/
+TF2BOT_Offline/logs/
+TF2BOT_Offline/persistence/
+TF2BOT_Offline/fake/
+TF2BOT_Offline/plugins/bp_ort.dll
+TF2BOT_Offline/plugins/*.dll
+
+# User backups (templates in TF2BOT_Offline/backup are tracked)
+TF2BOT_Offline/backup/*.dll.original
+TF2BOT_Offline/backup/*.bak
+TF2BOT_Offline/backup/*.pdata
+
+# Build/cache artifacts
+**/__pycache__/
+*.pyc
+*.pyo
+*.log
+target/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

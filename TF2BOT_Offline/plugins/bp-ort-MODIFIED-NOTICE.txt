@@ -1,0 +1,15 @@
+bp_ort plugin - modified offline AI build
+Source: https://github.com/catornot/bp-ort
+License: Apache-2.0 (see bp-ort.LICENSE)
+
+Changes in this build:
+- FFA team selection uses valid team IDs starting at 7 instead of 3..6.
+- Battery yoinker selects the nearest enemy titan when carrying no battery, and the nearest friendly titan when carrying a battery; it no longer falls back to a friendly titan when no enemy titan exists and no battery is held.
+- Basic-combat fallback target selection and closest_player now select the nearest enemy instead of the farthest.
+- Opening lane spread: path destinations are shifted to one of 9 lateral lanes per edict for up to 30 seconds after the bot starts pathing, disabled within 350 units of the target and faded out over time.
+- Obstacle-avoidance jump cooldown is fixed so jump_hold is not reset on every frame.
+- Debug symbols stripped; built for x86_64-pc-windows-gnu with Rust nightly-2025-09-11.
+
+Build date: 2026-12-20
+SHA-256: a8ac03b6063a30d57b129d2b692a12bdea4648dd6ac46775f39bae042b790247
+Size: 3082766 bytes

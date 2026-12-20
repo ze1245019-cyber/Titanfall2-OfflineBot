@@ -1,0 +1,144 @@
+untyped
+
+global function TF2BOT_OfflineIntroBots_AfterMapSpawn
+
+const int TF2BOT_INTRO_TARGET_PLAYERS = 12
+
+void function TF2BOT_OfflineIntroBots_AfterMapSpawn()
+{
+	printt( "TF2BOT intro bots: callback start state/map", GetGameState(), GetMapName() )
+	thread TF2BOT_OfflineIntroBots_Run()
+}
+
+void function TF2BOT_OfflineIntroBots_Run()
+{
+	if ( GetMapName() == "mp_lobby" )
+		return
+
+	// Pre-spawn bots for the classic dropship intro in two-team modes. FFA
+	// modes use unique FFA team ids (7+) and must not go through the classic
+	// IMC/Militia dropship pre-spawn; they are filled after Playing by
+	// TF2BOT.OfflineDelayedBots with valid team ids.
+	int maxTeams = GetCurrentPlaylistVarInt( "max_teams", 2 )
+	bool usesClassicIntro = GetCurrentPlaylistVarInt( "classic_mp", 0 ) != 0
+	bool usePreSpawn = maxTeams <= 2 && ( GAMETYPE == "tdm" || usesClassicIntro )
+	if ( !usePreSpawn )
+	{
+		printt( "TF2BOT intro bots: skipping pre-spawn", GAMETYPE, usesClassicIntro, maxTeams )
+		return
+	}
+
+	int targetPlayers = TF2BOT_INTRO_TARGET_PLAYERS
+	int maxPlayers = GetCurrentPlaylistVarInt( "max_players", 0 )
+	if ( maxPlayers > 1 && targetPlayers > maxPlayers )
+		targetPlayers = maxPlayers
+
+	// Freeze bot movement while they are seated in the dropship, and restore
+	// the previous command type once the match enters Playing.
+	int savedBotCmdsType = GetConVarInt( "bot_cmds_type" )
+	if ( savedBotCmdsType <= 0 )
+		savedBotCmdsType = 6
+	SetConVarInt( "bot_cmds_type", 0 )
+	thread TF2BOT_OfflineIntroBots_RestoreBotCommands( savedBotCmdsType )
+
+	// Classic MP private matches normally go straight from WaitingForPlayers to
+	// Prematch, so force the built-in PickLoadout phase to create a pre-intro
+	// window for spawning bots.
+	if ( GetGameState() < eGameState.Prematch )
+		SetShouldUsePickLoadoutScreen( true )
+
+	printt( "TF2BOT intro bots: waiting for a pre-intro phase, state", GetGameState() )
+
+	float deadline = Time() + 60.0
+	while ( Time() < deadline )
+	{
+		int state = GetGameState()
+		if ( state >= eGameState.Playing )
+			return
+		if ( state >= eGameState.PickLoadout && GetPlayerArray().len() > 0 )
+			break
+		WaitFrame()
+	}
+
+	int state = GetGameState()
+	printt( "TF2BOT intro bots: entering spawn phase, state", state )
+	if ( state >= eGameState.Playing )
+		return
+
+	// If the forced phase did not take effect and the game is already in
+	// Prematch, still spawn now: the intro's client-connected callback seats
+	// late fake clients in a dropship.
+	if ( state < eGameState.Prematch )
+		Wait( 0.5 )
+
+	array<entity> players = GetPlayerArray()
+	int missing = targetPlayers - players.len()
+	printt( "TF2BOT intro bots: players/missing/target/state", players.len(), missing, targetPlayers, GetGameState() )
+	if ( missing <= 0 )
+		return
+
+	int imcCount = 0
+	int militiaCount = 0
+	foreach ( entity player in players )
+	{
+		int teamId = player.GetTeam()
+		if ( teamId == TEAM_IMC )
+			imcCount++
+		else if ( teamId == TEAM_MILITIA )
+			militiaCount++
+	}
+	printt( "TF2BOT intro bots: team counts before spawn", imcCount, militiaCount )
+
+	for ( int i = 0; i < missing; i++ )
+	{
+		int teamId = ( imcCount <= militiaCount ) ? TEAM_IMC : TEAM_MILITIA
+		string name = "intro_bot_" + ( i + 1 )
+
+		entity bot = BotSpawn( name )
+		if ( IsValid( bot ) )
+		{
+			SetTeam( bot, teamId )
+			if ( teamId == TEAM_IMC )
+				imcCount++
+			else
+				militiaCount++
+			print( "TF2BOT intro bot ready: " + name )
+		}
+		else
+		{
+			print( "TF2BOT intro bot spawn failed: " + name )
+		}
+
+		Wait( 0.25 )
+	}
+
+	// Let fake clients and their loadouts settle while the loadout screen is
+	// still up, then shorten the built-in 20 second PickLoadout timer.
+	if ( GetGameState() == eGameState.PickLoadout )
+	{
+		Wait( 1.5 )
+		if ( GetGameState() == eGameState.PickLoadout )
+		{
+			SetServerVar( "minPickLoadOutTime", Time() + 1.0 )
+			print( "TF2BOT intro bots: shortened PickLoadout timer after spawning" )
+		}
+	}
+
+	print( "TF2BOT intro bots: finished spawning pre-intro bots" )
+}
+
+void function TF2BOT_OfflineIntroBots_RestoreBotCommands( int savedBotCmdsType )
+{
+	float deadline = Time() + 120.0
+	while ( GetGameState() < eGameState.Playing && Time() < deadline )
+		WaitFrame()
+
+	if ( GetGameState() >= eGameState.Playing )
+	{
+		// If another system already set a mode-specific AI type while we were
+		// waiting, keep that value. Only undo our temporary 0 freeze.
+		if ( GetConVarInt( "bot_cmds_type" ) <= 0 )
+			SetConVarInt( "bot_cmds_type", savedBotCmdsType )
+		printt( "TF2BOT intro bots: bot_cmds_type at Playing", GetConVarInt( "bot_cmds_type" ) )
+	}
+}

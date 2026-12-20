@@ -1,0 +1,15 @@
+{
+  "Name": "TF2BOT.OfflineDelayedBots",
+  "Description": "Enables the bp-ort bot manager and resumes bot AI after the match intro reaches Playing; skips the lobby",
+  "Version": "1.0.0",
+  "LoadPriority": 100,
+  "Scripts": [
+    {
+      "Path": "offline_delayed_bots.gnut",
+      "RunOn": "SERVER && MP",
+      "ServerCallback": {
+        "After": "TF2BOT_OfflineDelayedBots_AfterMapSpawn"
+      }
+    }
+  ]
+}

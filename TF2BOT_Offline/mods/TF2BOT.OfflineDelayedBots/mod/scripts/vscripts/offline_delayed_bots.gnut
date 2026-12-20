@@ -1,0 +1,301 @@
+untyped
+
+global function TF2BOT_OfflineDelayedBots_AfterMapSpawn
+
+const int TF2BOT_DELAYED_TARGET_PLAYERS = 12
+const int TF2BOT_FFA_TEAM_START = 7
+const int TF2BOT_TITAN_HUNTER_SIM_TYPE = 18
+const int TF2BOT_TITAN_HUNTERS_PER_TEAM = 2
+const int TF2BOT_TITAN_HUNTER_MIN_HEALTH = 35
+const float TF2BOT_STUCK_IDLE_SECONDS = 5.0
+const float TF2BOT_STUCK_JUMP_SECONDS = 1.5
+const float TF2BOT_STUCK_MOVE_DISTANCE = 24.0
+
+struct
+{
+	array<vector> lastPos
+	array<float> stillSince
+	array<float> jumpUntil
+} tf2botMovementState
+
+void function TF2BOT_OfflineDelayedBots_AfterMapSpawn()
+{
+	thread TF2BOT_OfflineDelayedBots_Enable()
+}
+
+void function TF2BOT_OfflineDelayedBots_Enable()
+{
+	// Never enable the bot manager in mp_lobby; the manual lobby mod handles
+	// pre-spawning room bots there. The game also removes those fake clients
+	// when the private match changes levels.
+	if ( GetMapName() == "mp_lobby" )
+		return
+
+	// Give every bot a different active pilot/titan loadout. The game ships
+	// 10 pilot and 7 titan default loadouts; distributing the spawn index
+	// makes bots use different weapons, equipment and titan chassis.
+	AddCallback_OnClientConnected( TF2BOT_OfflineAssignBotLoadout )
+
+	// Keep bp-ort from auto-spawning bots while the map is loading. For FFA
+	// modes we need to spawn bots ourselves with valid FFA team ids.
+	SetConVarInt( "bot_manager_enabled", 0 )
+
+	int targetPlayers = TF2BOT_DELAYED_TARGET_PLAYERS
+	int maxPlayers = GetCurrentPlaylistVarInt( "max_players", 0 )
+	int maxTeams = GetCurrentPlaylistVarInt( "max_teams", 2 )
+	if ( maxPlayers > 1 && targetPlayers > maxPlayers )
+		targetPlayers = maxPlayers
+	if ( maxTeams > 2 && targetPlayers > maxTeams )
+		targetPlayers = maxTeams
+	SetConVarInt( "bot_manager_target", targetPlayers )
+
+	// Let objective modes use the dedicated bp-ort command types where the
+	// plugin provides them: CTF/RAID = 9, "cp" = 10, "hh" = 8, everything else
+	// falls back to the normal 6 combat type.
+	int modeCmdType = TF2BOT_OfflineModeCmdType()
+	SetConVarInt( "bot_cmds_type", modeCmdType )
+	printt( "TF2BOT delayed bots: mode command type", modeCmdType, GAMETYPE )
+
+	// Wait for the map intro to finish. ClassicMP_OnIntroFinished sets the
+	// game state to Playing, so enabling bots at this point keeps loadout
+	// initialization out of the intro sequence.
+	float deadline = Time() + 90.0
+	while ( GetGameState() < eGameState.Playing && Time() < deadline )
+		WaitFrame()
+
+	if ( GetGameState() < eGameState.Playing )
+	{
+		print( "TF2BOT delayed bots: timeout waiting for Playing state" )
+		return
+	}
+
+	print( "TF2BOT delayed bots: match playing, preparing bots" )
+
+	if ( maxTeams > 2 )
+	{
+		// TFFA, Amped Killrace, Gun Game, etc. assign unique teams starting at
+		// team 7 in Northstar. bp-ort's automatic FFA picker currently uses
+		// teams 3..6, which the game rejects ("Unsupported team N") and can
+		// crash. Use bp-ort's bot_spawn console command with an explicit team
+		// so the fake client is created with a valid team from the start.
+		int spawned = TF2BOT_OfflineDelayedBots_SpawnFfaBots( targetPlayers, maxTeams )
+		printt( "TF2BOT FFA bots: spawned/target", spawned, targetPlayers )
+
+		// Do not let bp-ort add replacement bots on invalid teams if one of
+		// our fake clients disconnects. The target is reset on every map load.
+		SetConVarInt( "bot_manager_target", 1 )
+		SetConVarInt( "bot_cmds_type", 6 )
+	}
+	else if ( GAMETYPE == "tdm" )
+	{
+		// TDM intro bots were frozen with bot_cmds_type 0.
+		SetConVarInt( "bot_cmds_type", 6 )
+	}
+
+	SetConVarInt( "bot_manager_enabled", 1 )
+	thread TF2BOT_OfflineTitanHunters_Run()
+}
+
+int function TF2BOT_OfflineDelayedBots_SpawnFfaBots( int targetPlayers, int maxTeams )
+{
+	array<entity> players = GetPlayerArray()
+	int missing = targetPlayers - players.len()
+	if ( missing <= 0 )
+		return 0
+
+	int usedMask = 0
+	foreach ( entity player in players )
+	{
+		int team = player.GetTeam()
+		if ( team >= 0 && team < 31 )
+			usedMask = usedMask | ( 1 << team )
+	}
+
+	int firstTeam = TF2BOT_FFA_TEAM_START
+	int lastTeam = firstTeam + maxTeams - 1
+	int nextTeam = firstTeam
+	int spawned = 0
+	int index = 1
+
+	for ( int i = 0; i < missing; i++ )
+	{
+		while ( nextTeam <= lastTeam && ( usedMask & ( 1 << nextTeam ) ) != 0 )
+			nextTeam++
+
+		if ( nextTeam > lastTeam )
+		{
+			print( "TF2BOT FFA bots: no free FFA team ids left" )
+			break
+		}
+
+		string botName = "ffa_bot_" + index
+		ServerCommand( "bot_spawn " + botName + " " + nextTeam )
+		usedMask = usedMask | ( 1 << nextTeam )
+		spawned++
+		print( "TF2BOT FFA bot spawn requested: " + botName + " (team " + nextTeam + ")" )
+
+		index++
+		Wait( 0.25 )
+	}
+
+	return spawned
+}
+
+void function TF2BOT_OfflineTitanHunters_Run()
+{
+	float deadline = Time() + 120.0
+	while ( GetGameState() < eGameState.Playing && Time() < deadline )
+		WaitFrame()
+
+	if ( GetGameState() < eGameState.Playing )
+		return
+
+	tf2botMovementState.lastPos = []
+	tf2botMovementState.stillSince = []
+	tf2botMovementState.jumpUntil = []
+	for ( int i = 0; i < 64; i++ )
+	{
+		tf2botMovementState.lastPos.append( Vector( 0, 0, 0 ) )
+		tf2botMovementState.stillSince.append( -1.0 )
+		tf2botMovementState.jumpUntil.append( 0.0 )
+	}
+
+	int lastActive = -1
+	while ( true )
+	{
+		int active = TF2BOT_OfflineTitanHunters_Update()
+		if ( active != lastActive )
+		{
+			printt( "TF2BOT titan hunters active", active )
+			lastActive = active
+		}
+		Wait( 1.0 )
+	}
+}
+
+int function TF2BOT_OfflineTitanHunters_Update()
+{
+	array<entity> players = GetPlayerArray()
+	array<bool> selected = []
+	array<int> pickedByTeam = []
+	for ( int i = 0; i < 64; i++ )
+	{
+		selected.append( false )
+		pickedByTeam.append( 0 )
+	}
+
+	bool allowHunters = GetCurrentPlaylistVarInt( "max_teams", 2 ) <= 2
+	if ( allowHunters )
+	{
+		foreach ( entity bot in players )
+		{
+			if ( !bot.IsBot() || bot.IsTitan() )
+				continue
+			if ( bot.GetHealth() < TF2BOT_TITAN_HUNTER_MIN_HEALTH )
+				continue
+
+			int teamId = bot.GetTeam()
+			if ( teamId < 0 || teamId >= 64 )
+				continue
+			if ( pickedByTeam[ teamId ] >= TF2BOT_TITAN_HUNTERS_PER_TEAM )
+				continue
+			if ( !TF2BOT_OfflineTitanHunters_TeamHasEnemyTitan( players, teamId ) )
+				continue
+
+			int index = bot.GetPlayerIndex()
+			if ( index < 0 || index >= 64 || selected[ index ] )
+				continue
+			selected[ index ] = true
+			pickedByTeam[ teamId ]++
+		}
+	}
+
+	int active = 0
+	float now = Time()
+	foreach ( entity bot in players )
+	{
+		if ( !bot.IsBot() )
+			continue
+
+		int index = bot.GetPlayerIndex()
+		if ( index < 0 || index >= 64 )
+			continue
+
+		bool isPilot = !bot.IsTitan() && bot.GetHealth() > 0
+		bool hunter = allowHunters && selected[ index ]
+		vector pos = bot.GetOrigin()
+
+		if ( !isPilot )
+		{
+			tf2botMovementState.lastPos[ index ] = pos
+			tf2botMovementState.stillSince[ index ] = now
+			tf2botMovementState.jumpUntil[ index ] = 0.0
+		}
+		else if ( tf2botMovementState.stillSince[ index ] < 0.0 )
+		{
+			tf2botMovementState.lastPos[ index ] = pos
+			tf2botMovementState.stillSince[ index ] = now
+		}
+		else if ( Distance( pos, tf2botMovementState.lastPos[ index ] ) > TF2BOT_STUCK_MOVE_DISTANCE )
+		{
+			tf2botMovementState.lastPos[ index ] = pos
+			tf2botMovementState.stillSince[ index ] = now
+		}
+		else if ( now - tf2botMovementState.stillSince[ index ] >= TF2BOT_STUCK_IDLE_SECONDS && now >= tf2botMovementState.jumpUntil[ index ] )
+		{
+			tf2botMovementState.jumpUntil[ index ] = now + TF2BOT_STUCK_JUMP_SECONDS
+			tf2botMovementState.stillSince[ index ] = now
+		}
+
+		int simType = hunter ? TF2BOT_TITAN_HUNTER_SIM_TYPE : -1
+		if ( isPilot && now < tf2botMovementState.jumpUntil[ index ] )
+			simType = 1
+		BotSetSimulationType( bot, simType )
+		if ( hunter )
+			active++
+	}
+
+	return active
+}
+
+bool function TF2BOT_OfflineTitanHunters_TeamHasEnemyTitan( array<entity> players, int teamId )
+{
+	foreach ( entity other in players )
+	{
+		if ( other.GetTeam() != teamId && other.IsTitan() )
+			return true
+	}
+	return false
+}
+
+int function TF2BOT_OfflineModeCmdType()
+{
+	if ( GAMETYPE == "ctf" || GAMETYPE == "ctf_comp" || GAMETYPE == "raid" )
+		return 9
+	if ( GAMETYPE == "cp" )
+		return 10
+	if ( GAMETYPE == "hh" )
+		return 8
+	return 6
+}
+
+void function TF2BOT_OfflineAssignBotLoadout( entity player )
+{
+	if ( !player.IsBot() )
+		return
+
+	int index = player.GetPlayerIndex()
+	int pilotIndex = ( index * 3 + 1 ) % 10
+	int titanIndex = ( index * 5 + 2 ) % 7
+	SetPersistentSpawnLoadoutIndex( player, "pilot", pilotIndex )
+	SetPersistentSpawnLoadoutIndex( player, "titan", titanIndex )
+
+	printt(
+		"TF2BOT bot loadout assigned",
+		player,
+		"pilot", pilotIndex,
+		player.GetPersistentVar( "pilotLoadouts[" + pilotIndex + "].primary" ),
+		"titan", titanIndex,
+		player.GetPersistentVar( "titanLoadouts[" + titanIndex + "].titanClass" )
+	)
+}

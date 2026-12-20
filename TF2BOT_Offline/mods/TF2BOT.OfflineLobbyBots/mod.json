@@ -1,0 +1,15 @@
+{
+  "Name": "TF2BOT.OfflineLobbyBots",
+  "Description": "Pre-spawns fake players in the private match lobby and keeps their bot AI idle until the match intro finishes",
+  "Version": "1.0.0",
+  "LoadPriority": 101,
+  "Scripts": [
+    {
+      "Path": "offline_lobby_bots.gnut",
+      "RunOn": "SERVER && MP",
+      "ServerCallback": {
+        "After": "TF2BOT_OfflineLobbyBots_AfterMapSpawn"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+-multiple -enablechathooks +ns_has_agreed_to_send_token 2 +grant_admin 1000000000001,1000000000002
+

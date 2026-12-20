@@ -1,0 +1,68 @@
+untyped
+
+global function TF2BOT_OfflineLobbyBots_AfterMapSpawn
+
+const int TF2BOT_LOBBY_TARGET_PLAYERS = 6
+
+void function TF2BOT_OfflineLobbyBots_AfterMapSpawn()
+{
+	thread TF2BOT_OfflineLobbyBots_Run()
+}
+
+void function TF2BOT_OfflineLobbyBots_Run()
+{
+	Wait( 3.0 )
+
+	if ( GetMapName() != "mp_lobby" || GetCurrentPlaylistName() != "private_match" )
+		return
+
+	// Do not touch bot_cmds_type here. bp-ort selects the mode-specific AI
+	// command type on each map; forcing it to 0 in the lobby can leave CTF /
+	// Hardpoint bots using the wrong command type after the level change.
+	array<entity> players = GetPlayerArray()
+	int missing = TF2BOT_LOBBY_TARGET_PLAYERS - players.len()
+	if ( missing <= 0 )
+		return
+
+	print( "TF2BOT lobby bots: preparing to add bots for private lobby" )
+	printt( "TF2BOT lobby bots:", players.len(), missing )
+
+	int imcCount = 0
+	int militiaCount = 0
+	foreach ( entity player in players )
+	{
+		int teamId = player.GetTeam()
+		if ( teamId == TEAM_IMC )
+			imcCount++
+		else if ( teamId == TEAM_MILITIA )
+			militiaCount++
+	}
+
+	for ( int i = 0; i < missing; i++ )
+	{
+		if ( GetMapName() != "mp_lobby" || GetCurrentPlaylistName() != "private_match" )
+			return
+
+		int teamId = ( imcCount <= militiaCount ) ? TEAM_IMC : TEAM_MILITIA
+		string name = "offline_bot_" + ( i + 1 )
+
+		entity bot = BotSpawn( name )
+		if ( IsValid( bot ) )
+		{
+			SetTeam( bot, teamId )
+			if ( teamId == TEAM_IMC )
+				imcCount++
+			else
+				militiaCount++
+			print( "TF2BOT lobby bot ready: " + name )
+		}
+		else
+		{
+			print( "TF2BOT lobby bot spawn failed: " + name )
+		}
+
+		Wait( 0.75 )
+	}
+
+	print( "TF2BOT lobby bots: finished spawning lobby bots" )
+}
