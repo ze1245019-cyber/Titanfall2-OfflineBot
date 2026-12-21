@@ -7,7 +7,11 @@
 - Added path status, partial-path and straight-path fallback counters.
 - Added zero-origin guards and stopped repeated warning spam in path failures.
 - Added a 30-second `nav stats` diagnostic summary.
+- Fixed `findPath` jump-type output buffer and enabled jump links in `findStraightPath`.
+- Added jump flags to path points so bots no longer bunny-hop on every flat waypoint.
+- Added an 8-second no-progress path reset and `nav follow` counters (`jumptags`, `stuck_reset`).
 - TDM comparison test: baseline run logged 152 nearest-poly warnings and 76 path failures; the first navigation-core build logged zero warning lines and accumulated 37 failed requests (24 no-start, 13 no-end) across 3351 requests, with zero script errors.
+- Latest TDM follower test: 5702 requests, 42 failed requests (26 no-start, 16 no-end), 1784 straight-path fallbacks, 588 jump-tagged waypoints, 4 stuck resets, zero script errors.
 
 ## v1.0.0 - 2026-12-20
 

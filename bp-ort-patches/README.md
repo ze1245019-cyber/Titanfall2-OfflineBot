@@ -28,6 +28,8 @@ git apply ..\Titanfall2-OfflineBot\bp-ort-patches\bp-ort-ai-improvements.patch
   - Adds opening lane spread to path targets.
   - Guards against zero-origin path requests.
   - Fixes nearest-player selection.
+  - Uses navigation jump tags and height checks instead of constant bunny-hopping.
+  - Clears and recalculates the path after 8 seconds without waypoint progress.
 - `bp_ort/src/bots/cmds_exec.rs`
   - Periodically logs navigation counters.
 - `bp_ort/src/navmesh/mod.rs`
@@ -36,10 +38,12 @@ git apply ..\Titanfall2-OfflineBot\bp-ort-patches\bp-ort-ai-improvements.patch
   - Adds fallback extents for nearest-poly lookup.
   - Splits no-start/no-end errors and records path success/failure/partial statuses.
   - Uses the snapped navigation endpoint for path construction.
-  - Clears stale endpoint data when switching hulls.
+  - Clears stale path and endpoint data when switching hulls or when a new path query fails.
+  - Passes the correct mutable jump-type buffer to `findPath` and enables jump links in `findStraightPath`.
+  - Keeps straight-path jump flags aligned with reversed path points and exposes `next_point_with_jump`.
   - Keeps jump-type arrays at their allocated length and fixes one-poly path point order.
 - `bp_ort/src/navmesh/metrics.rs`
-  - Adds atomic navigation counters and a 30-second `nav stats` summary.
+  - Adds atomic navigation/follower counters and a 30-second `nav stats`/`nav follow` summary.
 
 ## Build
 
