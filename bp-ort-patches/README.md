@@ -1,6 +1,6 @@
-# bp-ort AI modifications
+# bp-ort AI and navigation modifications
 
-This directory contains the source patch used by the bundled modified `bp_ort.dll`.
+This directory contains the source patch used by the modified `bp_ort.dll`.
 
 Upstream project: https://github.com/catornot/bp-ort  
 License: Apache License 2.0 (see `LICENSE-Apache-2.0.txt`)
@@ -11,18 +11,37 @@ Apply from the root of an upstream bp-ort checkout:
 git apply ..\Titanfall2-OfflineBot\bp-ort-patches\bp-ort-ai-improvements.patch
 ```
 
-The patch changes four Rust files:
+## Changed files
 
 - `bp_ort/src/bots/mod.rs`
   - FFA teams start at 7 instead of the invalid 3–6 range.
-  - Adds per-bot opening-spread state.
+  - Stores per-bot opening-spread state.
+  - Adds a navigation-query initialization retry timer.
+- `bp_ort/src/bots/cmds/mod.rs`
+  - Retries navigation-query initialization and hull switching once per second.
+  - Recovers when the map navmesh was not ready when the bot connected.
+- `bp_ort/src/bots/cmds/basic_combat.rs`
+  - Selects the nearest enemy in the fallback target path.
+- `bp_ort/src/bots/cmds/battery_yoinker.rs`
+  - Selects the nearest enemy/friendly titan and removes the incorrect friendly fallback.
 - `bp_ort/src/bots/cmds_utils.rs`
   - Adds opening lane spread to path targets.
+  - Guards against zero-origin path requests.
   - Fixes nearest-player selection.
-- `bp_ort/src/bots/cmds/basic_combat.rs`
-  - Fixes fallback target selection to choose the nearest enemy.
-- `bp_ort/src/bots/cmds/battery_yoinker.rs`
-  - Chooses nearest enemy/friendly targets and removes the incorrect friendly fallback.
+- `bp_ort/src/bots/cmds_exec.rs`
+  - Periodically logs navigation counters.
+- `bp_ort/src/navmesh/mod.rs`
+  - Registers the navigation metrics module.
+- `bp_ort/src/navmesh/navigation.rs`
+  - Adds fallback extents for nearest-poly lookup.
+  - Splits no-start/no-end errors and records path success/failure/partial statuses.
+  - Uses the snapped navigation endpoint for path construction.
+  - Clears stale endpoint data when switching hulls.
+  - Keeps jump-type arrays at their allocated length and fixes one-poly path point order.
+- `bp_ort/src/navmesh/metrics.rs`
+  - Adds atomic navigation counters and a 30-second `nav stats` summary.
+
+## Build
 
 Build with the toolchain from the bp-ort repository (`nightly-2025-09-11`, Windows GNU target):
 

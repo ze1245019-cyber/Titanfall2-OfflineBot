@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased - Navigation core v1
+
+- Added per-bot navigation-query initialization retry when the map navmesh is not ready.
+- Added fallback nearest-poly extents and separated no-start/no-end error categories.
+- Added path status, partial-path and straight-path fallback counters.
+- Added zero-origin guards and stopped repeated warning spam in path failures.
+- Added a 30-second `nav stats` diagnostic summary.
+- TDM comparison test: baseline run logged 152 nearest-poly warnings and 76 path failures; the first navigation-core build logged zero warning lines and accumulated 37 failed requests (24 no-start, 13 no-end) across 3351 requests, with zero script errors.
+
 ## v1.0.0 - 2026-12-20
 
 ### Offline launch and packaging
