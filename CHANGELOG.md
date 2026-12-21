@@ -1,5 +1,24 @@
 # Changelog
 
+## Offline Bot v1.4.0
+
+- P1 jump reduction: jump links now use type-specific distance, low-obstacle trace, height and cooldown rules; same-level short jumps require very close proximity; height-only jumps require a real low obstacle.
+- Added per-start `jump_start` verbose events, `jumpskip` and per-type metrics. In the first 5 seconds of a `mp_forwardbase_kodai` TDM run, startup jumps dropped from 17 (v1.3.0) to 8 (v1.4.0) while jump tags dropped from 7 to 5.
+- P1 Titan navigation: partial Titan-hull paths are rejected; Titan targets whose nearest Titan navmesh point is more than 160 units away are blocked for 10 seconds; visible targets outside Titan navmesh cause the Titan to hold and shoot rather than drive into small spaces.
+- Added `titan_unreach` metrics and `titan_unreachable` events.
+- Added `version.json` to the offline package with version, build date and plugin SHA-256.
+- Added P1 launcher compatibility: version page and feedback environment section read `version.json`.
+- Retained v1.3.0 random unique loadouts, P0 navigation logging and the `NavBenchmark.ps1` automatic benchmark.
+- Verified the 90-second offline TDM benchmark completes and reports jump metrics; no plugin panic or script errors occurred.
+
+## TF2 Launcher v0.3.0
+
+- Added a Version page showing installed Offline Bot version, build date, plugin SHA-256, game version, latest GitHub release and a clear update recommendation.
+- Added a Bug Feedback page with title, map/mode, description and reproduction steps.
+- Feedback page loads the latest Northstar log tail with local path and long-ID redaction, shows a preview and allows excluding logs.
+- Feedback export creates a ZIP containing `feedback.txt`, environment details and (optionally) the redacted log; it can copy feedback text and open GitHub Issues, without uploading anything automatically.
+- Added `version.json` reading to `GameService` and new offline plugin hashes to the known-plugin labels.
+
 ## Offline Bot v1.3.0
 
 - P0 navigation diagnostics: added `bot_nav_debug` convar (0 off, 1 per-bot events, 2 verbose), `TF2BOT_NAV_DEBUG` environment default and per-bot event logs for stuck, repath, side avoidance, target blacklist, path failure, jump type, lookahead and map reset.

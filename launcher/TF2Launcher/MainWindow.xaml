@@ -120,6 +120,18 @@
                                 <TextBlock x:Name="UpdateNavLabel" Text="更新" FontSize="13" VerticalAlignment="Center" />
                             </StackPanel>
                         </RadioButton>
+                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="version" Checked="Nav_Click" AutomationProperties.Name="版本">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource MutedBrush}" Width="28" VerticalAlignment="Center" />
+                                <TextBlock Text="版本" FontSize="13" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="feedback" Checked="Nav_Click" AutomationProperties.Name="反馈">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource MutedBrush}" Width="28" VerticalAlignment="Center" />
+                                <TextBlock Text="反馈" FontSize="13" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
                     </StackPanel>
 
                     <Border Grid.Row="2" Margin="14" Style="{StaticResource InnerCardStyle}" Padding="14">
@@ -127,7 +139,7 @@
                             <TextBlock Text="TITANFALL 2" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="Bold" />
                             <TextBlock Text="OFFLINE BOT EDITION" FontSize="9" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,10" />
                             <Border Height="1" Background="{StaticResource BorderSoftBrush}" Margin="0,0,0,10" />
-                            <TextBlock Text="TF2 Launcher · v0.2.0" FontSize="10" Foreground="{StaticResource DimBrush}" />
+                            <TextBlock Text="TF2 Launcher · v0.3.0" FontSize="10" Foreground="{StaticResource DimBrush}" />
                         </StackPanel>
                     </Border>
                 </Grid>

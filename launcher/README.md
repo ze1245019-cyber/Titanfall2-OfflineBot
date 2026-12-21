@@ -2,8 +2,10 @@
 
 TF2 Launcher 是 Titanfall 2 离线 Bot 项目的 Windows 桌面启动器，使用 **C# / WPF / .NET 8** 编写。
 
-## 功能（v0.2.0）
+## 功能（v0.3.0）
 
+- **版本页**：显示当前离线 Bot 版本、构建日期、插件哈希、最新 Release 版本以及是否需要更新
+- **Bug 反馈页**：填写问题并生成脱敏反馈 ZIP，支持复制反馈文本和打开 GitHub Issues；默认不上传
 - 检测游戏目录、Northstar、bp-ort 插件、离线模组与原始备份
 - 启动离线 Bot TDM 6v6、手动选图/建房和正版模式
 - 离线 Bot 页面的“离线模式”开关：只切换文件，不启动游戏
@@ -47,6 +49,7 @@ dotnet publish launcher\TF2Launcher\TF2Launcher.csproj -c Release -r win-x64 --s
 - 设置：`settings.json`
 - 备份：`Backups`
 - 临时目录：`Temp`
+- 反馈包：`Feedback`
 
 ## 当前限制
 

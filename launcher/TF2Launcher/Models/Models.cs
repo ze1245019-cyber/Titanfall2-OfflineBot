@@ -10,6 +10,7 @@ namespace TF2Launcher.Models
         public bool NorthstarFound { get; set; }
         public bool OfflinePackageFound { get; set; }
         public bool PluginFound { get; set; }
+        public bool OfflineVersionKnown { get; set; }
         public bool GameRunning { get; set; }
         public bool HasBackups { get; set; }
         public bool HashesKnown { get; set; }
@@ -18,6 +19,9 @@ namespace TF2Launcher.Models
         public string NorthstarVersion { get; set; } = "未检测";
         public string PluginLabel { get; set; } = "未安装";
         public string PluginHash { get; set; } = "";
+        public string OfflineVersion { get; set; } = "未知";
+        public string OfflineBuildDate { get; set; } = "";
+        public string OfflinePluginHash { get; set; } = "";
         public string ModeState { get; set; } = "NotFound";
         public string ModeLabel { get; set; } = "未检测";
         public int OfflineMods { get; set; }

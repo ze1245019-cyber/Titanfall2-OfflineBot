@@ -28,7 +28,9 @@ namespace TF2Launcher
                 ["backups"] = new BackupsView(),
                 ["logs"] = new LogsView(),
                 ["settings"] = new SettingsView(),
-                ["update"] = new UpdateView()
+                ["update"] = new UpdateView(),
+                ["version"] = new VersionView(),
+                ["feedback"] = new FeedbackView()
             };
 
             LauncherContext.Current.StatusChanged += Context_StatusChanged;

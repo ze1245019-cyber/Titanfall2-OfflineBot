@@ -11,6 +11,21 @@ Apply from the root of an upstream bp-ort checkout:
 git apply ..\Titanfall2-OfflineBot\bp-ort-patches\bp-ort-ai-improvements.patch
 ```
 
+## Offline Bot v1.4.0 P1 jump / Titan space update
+
+- `bp_ort/src/bots/cmds_utils.rs`
+  - Type-specific jump gating for small objects, crates, short walls and same-level short jumps using low-obstacle trace, height and cooldown checks.
+  - Height-only jumps now require a low obstacle trace; enables `start_jump` verbose events and `NAV_JUMP_SKIPPED`.
+  - Titan partial paths are rejected with `PathPartial`; Titan paths whose end snaps more than 160 units from the requested target are blocked for 10 seconds.
+- `bp_ort/src/navmesh/navigation.rs`
+  - Added `NavigationError::PathPartial` and reject partial paths when using the Titan hull.
+- `bp_ort/src/navmesh/metrics.rs`
+  - Added `jumpskip`, `titan_unreach` counters and summary fields.
+- `bp_ort/src/bots/cmds/basic_combat.rs`
+  - Visible Titan targets outside the Titan navmesh stop forward/back movement while allowing ranged fire.
+- `bp_ort/src/bots/mod.rs`
+  - Added cached Titan target reachability check fields.
+
 ## Offline Bot v1.3.0 P0 / Titan AI update
 
 - `bp_ort/src/navmesh/metrics.rs`

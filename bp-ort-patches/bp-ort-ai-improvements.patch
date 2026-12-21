@@ -10,7 +10,23 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
      utils::{get_player_index, nudge_type},
  };
  use std::{cell::UnsafeCell, sync::atomic::Ordering};
-@@ -59,6 +59,11 @@
+@@ -16,10 +16,15 @@
+ use crate::{
+     bindings::{Action, CUserCmd},
+     bots::{AIM_PENALTY_VALUE, BotData, cmds_helper::CUserCmdHelper, cmds_utils::*},
++    navmesh::metrics as nav_metrics,
+     utils::{get_ents_by_class_name, get_net_var, get_weaponx_name, lookup_ent},
+ };
+ 
+ use super::BotShared;
++
++const TITAN_TARGET_SNAP_EXTENTS: Vector3 = Vector3::new(200., 200., 500.);
++const TITAN_TARGET_MAX_SNAP: f32 = 160.;
++const TITAN_TARGET_CHECK_SECONDS: f32 = 0.2;
+ 
+ /// this cannot be accessed from multiple places so it's safe
+ static HEADHUNTER_DATA: EngineGlobal<UnsafeCell<HeadHunterData>> =
+@@ -59,6 +64,11 @@
      let origin = unsafe { *player.get_origin(v) };
      let team = player.m_iTeamNum;
      let is_titan = unsafe { (helper.sv_funcs.is_titan)(nudge_type::<&CBaseEntity>(player)) };
@@ -22,7 +38,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
  
      let target = unsafe {
          find_player_in_view(
-@@ -68,6 +73,7 @@
+@@ -68,6 +78,7 @@
              helper,
              None,
              None,
@@ -30,7 +46,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
              // disabled for now since it doesn't actually help instead it makes them worse
              // Some(player.player_index.copy_inner()),
              // Some(shared.reserved_targets.as_ref()),
-@@ -78,7 +84,12 @@
+@@ -78,7 +89,12 @@
                  &origin,
                  enemy_player_iterator(team, helper).chain(enemy_titan_iterator(helper, team)),
              )
@@ -44,7 +60,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
              .map(|(_, player)| player)
              .map(|player| ((*player.get_origin(v), player), false))
          })
-@@ -92,6 +103,7 @@
+@@ -92,6 +108,7 @@
                  path_to_target(
                      &mut cmd,
                      local_data,
@@ -52,7 +68,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                      origin,
                      unsafe { *pet_titan.get_origin(v) },
                      local_data.should_recalculate_path,
-@@ -101,6 +113,7 @@
+@@ -101,6 +118,7 @@
                  && path_to_target(
                      &mut cmd,
                      local_data,
@@ -60,7 +76,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                      origin,
                      *target_pos,
                      local_data.last_target_index != get_player_index(target)
-@@ -119,6 +132,7 @@
+@@ -119,6 +137,7 @@
              _ = path_to_target(
                  &mut cmd,
                  local_data,
@@ -68,7 +84,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                  origin,
                  local_data.target_pos,
                  local_data.should_recalculate_path,
-@@ -132,8 +146,8 @@
+@@ -132,8 +151,8 @@
              // check if team members are dead
                  if get_net_var(player, c"batteryCount", 191, helper.sv_funcs).unwrap_or(0) > 0{
                      local_data.approach_range = Some(70.);
@@ -79,7 +95,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                      local_data.approach_range = Some(-20.);
                      (battery, None)
                  } else if let Some(((target_pos, target), _)) = target {
-@@ -149,12 +163,13 @@
+@@ -149,12 +168,13 @@
                      result
                  } else {
                      local_data.approach_range = Some(200.);
@@ -94,7 +110,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                  origin,
                  new_target_pos,
                  should_recaculate.unwrap_or_else(|| local_data.target_pos != new_target_pos)
-@@ -213,6 +228,7 @@
+@@ -213,6 +233,7 @@
              _ = path_to_target(
                  &mut cmd,
                  local_data,
@@ -102,7 +118,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                  origin,
                  new_target_pos,
                  should_recaculate.unwrap_or_else(|| local_data.target_pos != new_target_pos)
-@@ -318,7 +334,7 @@
+@@ -318,7 +339,7 @@
  
                  let (dis, ent) = view_rate(helper, titan_pos, origin, player, true);
                  if dis >= 1.0 || ent == std::ptr::from_ref(titan) {
@@ -111,15 +127,52 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                          && (helper.globals.frameCount / 2 % 4 != 0)
                      {
                          cmd.world_view_angles = look_at(origin, titan_pos);
-@@ -334,6 +350,27 @@
+@@ -334,6 +355,64 @@
  
          let enemy_is_titan =
              unsafe { (helper.sv_funcs.is_titan)(nudge_type::<&mut CBaseEntity>(target_player)) };
 +
++        // Never chase a visible pilot or objective deeper into geometry that
++        // the Titan hull cannot occupy. The Titan may still shoot from outside
++        // and hold its position, but it will not drive into a small room.
++        if is_titan && helper.globals.curTime >= local_data.next_titan_target_check {
++            local_data.next_titan_target_check =
++                helper.globals.curTime + TITAN_TARGET_CHECK_SECONDS;
++            let target_ok = local_data
++                .nav_query
++                .as_mut()
++                .map(|nav| {
++                    nav.nearest_point(target, &TITAN_TARGET_SNAP_EXTENTS)
++                        .map(|point| distance(point, target) <= TITAN_TARGET_MAX_SNAP)
++                        .unwrap_or(false)
++                })
++                .unwrap_or(true);
++            local_data.titan_target_ok = target_ok;
++            if !target_ok {
++                nav_metrics::bump(&nav_metrics::NAV_TITAN_UNREACHABLE);
++                nav_metrics::log_nav_event(
++                    2,
++                    "titan_unreachable",
++                    local_data.edict,
++                    origin,
++                    target,
++                    None,
++                    0.,
++                    0,
++                );
++            }
++        }
++
++        if is_titan && !local_data.titan_target_ok {
++            cmd.move_ = Vector3::ZERO;
++            cmd.buttons &=
++                !(Action::Forward as u32 | Action::Back as u32 | Action::Walk as u32);
++        }
++
 +        // Titan range control: brawlers close the gap, long-range chassis
 +        // hold their preferred distance and backpedal when a target gets too
 +        // close. Pilots keep the original straightforward push behavior.
-+        if is_titan && should_shoot {
++        if is_titan && should_shoot && local_data.titan_target_ok {
 +            let desired_range = titan_engagement_range(own_titan_class, enemy_is_titan);
 +            let target_distance = distance(origin, target);
 +            if target_distance > desired_range + 90. {
@@ -139,7 +192,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
  
          if should_shoot || sim_type == 5 || sim_type == 4 {
              // for some reason this makes the game freeze later in the frame????
-@@ -387,18 +424,16 @@
+@@ -387,18 +466,16 @@
              local_data.spread_offset = local_data.spread.len();
          }
  
@@ -164,7 +217,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
          }
  
          match (enemy_is_titan, is_titan) {
-@@ -409,10 +444,7 @@
+@@ -409,10 +486,7 @@
          }
  
          if is_titan && should_shoot {
@@ -176,7 +229,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
  
              if let TC::Northstar = local_data.titan {
                  if !should_charge {
-@@ -499,23 +531,50 @@
+@@ -499,23 +573,50 @@
      cmd
  }
  
@@ -474,11 +527,11 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
      bindings::{Action, CGameTrace, CTraceFilterSimple, CUserCmd, Ray, VectorAligned},
      interfaces::ENGINE_INTERFACES,
 -    navmesh::RECAST_DETOUR,
-+    navmesh::{RECAST_DETOUR, metrics as nav_metrics},
++    navmesh::{RECAST_DETOUR, metrics as nav_metrics, navigation::NavigationError},
  };
  
  use super::{BotData, cmds_helper::CUserCmdHelper};
-@@ -18,6 +18,60 @@
+@@ -18,6 +18,63 @@
  pub(super) const BOT_VISON_RANGE: f32 = 3000.;
  pub(super) const BOT_PATH_NODE_RANGE: f32 = 45.;
  pub(super) const BOT_PATH_RECAL_RANGE: f32 = 600.;
@@ -497,6 +550,9 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +const BOT_AVOID_PROBE: f32 = 120.;
 +const BOT_TRACE_CLEAR_FRACTION: f32 = 0.97;
 +const BOT_TRACE_BLOCKED_FRACTION: f32 = 0.4;
++const BOT_LOW_JUMP_TRACE_HEIGHT: f32 = 12.;
++const BOT_TITAN_MAX_END_SNAP: f32 = 160.;
++const BOT_TITAN_UNREACHABLE_BLOCK_SECONDS: f32 = 10.;
 +
 +fn opening_spread_target(
 +    origin: Vector3,
@@ -539,10 +595,23 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
  
  pub fn look_at(origin: Vector3, target: Vector3) -> Vector3 {
      let diff = target - origin;
-@@ -30,24 +84,200 @@
+@@ -30,24 +87,213 @@
      Vector3::new(-anglex, angley, 0.)
  }
  
++fn trace_fraction_at_height(
++    helper: &CUserCmdHelper,
++    player: &CPlayer,
++    from: Vector3,
++    to: Vector3,
++    height: f32,
++) -> f32 {
++    let start = Vector3::new(from.x, from.y, from.z + height);
++    let end = Vector3::new(to.x, to.y, to.z + height);
++    let player_ptr = player as *const CPlayer as *mut CPlayer;
++    view_rate(helper, start, end, player_ptr, true).0
++}
++
 +fn trace_fraction(
 +    helper: &CUserCmdHelper,
 +    player: &CPlayer,
@@ -550,10 +619,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +    to: Vector3,
 +) -> f32 {
 +    // Trace at chest height so small ground bumps do not look like walls.
-+    let start = Vector3::new(from.x, from.y, from.z + 36.);
-+    let end = Vector3::new(to.x, to.y, to.z + 36.);
-+    let player_ptr = player as *const CPlayer as *mut CPlayer;
-+    view_rate(helper, start, end, player_ptr, true).0
++    trace_fraction_at_height(helper, player, from, to, 36.)
 +}
 +
 +fn trace_clear(helper: &CUserCmdHelper, player: &CPlayer, from: Vector3, to: Vector3) -> bool {
@@ -634,10 +700,10 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +    })
 +}
 +
-+fn block_target(local_data: &mut BotData, target: Vector3, now: f32) {
++fn block_target(local_data: &mut BotData, target: Vector3, now: f32, seconds: f32) {
 +    let slot = local_data.blocked_target_slot % local_data.blocked_target_pos.len();
 +    local_data.blocked_target_pos[slot] = target;
-+    local_data.blocked_target_until[slot] = now + 4.;
++    local_data.blocked_target_until[slot] = now + seconds;
 +    local_data.blocked_target_slot = (slot + 1) % local_data.blocked_target_pos.len();
 +    nav_metrics::bump(&nav_metrics::NAV_TARGET_BLOCKED);
 +    nav_metrics::log_nav_event(
@@ -670,6 +736,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +        return false;
 +    }
 +
++    let is_titan = unsafe { (helper.sv_funcs.is_titan)(nudge_type::<&CBaseEntity>(player)) };
 +    let now = helper.globals.curTime;
 +    if local_data.last_path_tick > now {
 +        // Game time restarted on a new map. Drop cooldowns and blocked-target
@@ -685,6 +752,8 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +        local_data.last_move_origin = origin;
 +        local_data.path_progress_time = now;
 +        local_data.waypoint_best_distance = f32::MAX;
++        local_data.next_titan_target_check = 0.0;
++        local_data.titan_target_ok = true;
 +        nav_metrics::log_nav_event(
 +            1,
 +            "map_reset",
@@ -741,7 +810,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
          return false;
      }
  
-@@ -72,24 +302,46 @@
+@@ -72,24 +318,102 @@
          .unwrap_or(true)
          || nav.path_points.is_empty()
      {
@@ -766,6 +835,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 -            log::warn!("navigation pathing failed stuck somewhere probably! {err}");
 -            try_avoid_obstacle(cmd, local_data, helper);
 +            log::debug!("navigation pathing failed: {err}");
++            let titan_partial = is_titan && matches!(err, NavigationError::PathPartial(_, _));
 +            nav_metrics::log_nav_event(
 +                2,
 +                "path_fail",
@@ -776,7 +846,29 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +                0.,
 +                nav.path_points.len(),
 +            );
-+            block_target(local_data, target_pos, now);
++            if titan_partial {
++                nav_metrics::bump(&nav_metrics::NAV_TITAN_UNREACHABLE);
++                nav_metrics::log_nav_event(
++                    1,
++                    "titan_unreachable",
++                    local_data.edict,
++                    origin,
++                    target_pos,
++                    None,
++                    0.,
++                    0,
++                );
++            }
++            block_target(
++                local_data,
++                target_pos,
++                now,
++                if titan_partial {
++                    BOT_TITAN_UNREACHABLE_BLOCK_SECONDS
++                } else {
++                    4.
++                },
++            );
 +            if now >= local_data.avoid_until {
 +                begin_avoid(local_data, helper, player, origin, target_pos);
 +            }
@@ -787,6 +879,39 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
              return false;
          }
 +
++        if is_titan {
++            let end_snap = nav
++                .end_point
++                .map(|point| distance(point, target_pos))
++                .unwrap_or(f32::MAX);
++            if end_snap > BOT_TITAN_MAX_END_SNAP {
++                nav.clear_path();
++                nav_metrics::bump(&nav_metrics::NAV_TITAN_UNREACHABLE);
++                nav_metrics::log_nav_event(
++                    1,
++                    "titan_unreachable",
++                    local_data.edict,
++                    origin,
++                    target_pos,
++                    None,
++                    end_snap,
++                    0,
++                );
++                block_target(
++                    local_data,
++                    target_pos,
++                    now,
++                    BOT_TITAN_UNREACHABLE_BLOCK_SECONDS,
++                );
++                if now >= local_data.avoid_until {
++                    begin_avoid(local_data, helper, player, origin, target_pos);
++                }
++                try_avoid_obstacle(cmd, local_data, player, helper);
++                local_data.last_bad_path = time(helper);
++                return false;
++            }
++        }
++
 +        if !had_path || now < local_data.path_progress_time {
 +            local_data.path_progress_time = now;
 +        }
@@ -794,7 +919,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
      }
  
      if nav
-@@ -98,42 +350,233 @@
+@@ -98,42 +422,278 @@
          .unwrap_or(true)
          || nav.path_points.is_empty()
      {
@@ -991,6 +1116,8 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +        return true;
 +    }
 +
++    let nav_node_count = nav.path_points.len();
++
 +    // Proactively sidestep when the current waypoint is close but a wall is
 +    // in the way. This avoids waiting for the full stuck timeout.
 +    if now >= local_data.next_obstacle_check {
@@ -1013,24 +1140,67 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +        return true;
 +    }
 +
-+    // Jump only near navigator jump links or significant height changes.
-+    // Jumping immediately when a far jump node appears causes the bots to
-+    // hop continuously across flat ground.
-+    let jump_waypoint = (local_data.next_path_jump.is_some()
-+        && waypoint_distance <= BOT_JUMP_START_DISTANCE)
-+        || local_data.next_target_pos.z - origin.z > 30.0;
++    // Jump only for real traversal links, near the node, with a low obstacle
++    // or a clear height gain. Jumping whenever any flagged node exists, or on
++    // every small Z change, produces the constant hopping seen in P0 logs.
++    let jump_type = local_data.next_path_jump;
++    let height_up = local_data.next_target_pos.z - origin.z;
++    let low_trace = trace_fraction_at_height(
++        helper,
++        player,
++        origin,
++        local_data.next_target_pos,
++        BOT_LOW_JUMP_TRACE_HEIGHT,
++    );
++    let (jump_waypoint, jump_cooldown) = match jump_type {
++        Some(1) | Some(2) => (
++            waypoint_distance <= 80. && (low_trace < 0.8 || height_up > 15.),
++            0.8,
++        ),
++        Some(8) => (
++            waypoint_distance <= 95. && (low_trace < 0.9 || height_up > 15.),
++            0.8,
++        ),
++        Some(16) => (
++            waypoint_distance <= 60.
++                && (low_trace < 0.75 || height_up.abs() > 20. || waypoint_distance <= 50.),
++            1.4,
++        ),
++        Some(_) => (
++            waypoint_distance <= 85. && (low_trace < 0.8 || height_up > 15.),
++            0.8,
++        ),
++        None => (
++            waypoint_distance <= 80. && height_up > 35. && low_trace < 0.8,
++            0.8,
++        ),
++    };
 +    let on_ground = unsafe {
 +        (helper.sv_funcs.is_on_ground)(nudge_type::<&CBaseEntity>(player))
 +    } != 0;
++    let jump_flag_near = jump_type.is_some() && waypoint_distance <= BOT_JUMP_START_DISTANCE;
 +    let start_jump = jump_waypoint
 +        && on_ground
-+        && is_timedout(local_data.jump_delay, helper, 0.5)
++        && is_timedout(local_data.jump_delay, helper, jump_cooldown)
 +        && {
 +            local_data.jump_hold = 4;
 +            local_data.jump_delay = time(helper);
 +            nav_metrics::bump(&nav_metrics::NAV_JUMP_START);
++            nav_metrics::log_nav_event(
++                2,
++                "jump_start",
++                local_data.edict,
++                origin,
++                local_data.next_target_pos,
++                jump_type,
++                waypoint_distance,
++                nav_node_count,
++            );
 +            true
 +        };
++    if jump_flag_near && !start_jump {
++        nav_metrics::bump(&nav_metrics::NAV_JUMP_SKIPPED);
++    }
 +
 +    if local_data.jump_hold != 0 || start_jump {
          cmd.buttons |= Action::Jump as u32;
@@ -1051,7 +1221,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
  
      true
  }
-@@ -151,6 +594,7 @@
+@@ -151,6 +711,7 @@
      helper: &'a CUserCmdHelper,
      player_index: Option<u32>,
      targets_locks: Option<&[(f32, u32)]>,
@@ -1059,7 +1229,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
  ) -> Option<(&'a mut CPlayer, bool)> {
      const BOT_VIEW: f32 = 270_f32;
      let mut v = Vector3::ZERO;
-@@ -166,7 +610,13 @@
+@@ -166,7 +727,13 @@
              .map(|(target, player)| (target, player, distance(target, pos)))
              .filter(|(_, _, dis)| *dis <= BOT_VISON_RANGE)
              .collect::<Vec<(Vector3, &mut CPlayer, f32)>>();
@@ -1074,7 +1244,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
  
          possible_targets
              .into_iter()
-@@ -212,7 +662,7 @@
+@@ -212,7 +779,7 @@
      helper: &'a CUserCmdHelper,
  ) -> Option<&'a mut CPlayer> {
      distance_iterator(&pos, enemy_player_iterator(team, helper))
@@ -1083,7 +1253,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
          .map(|(_, player)| player)
  }
  
-@@ -365,26 +815,38 @@
+@@ -365,26 +932,38 @@
      }
  }
  
@@ -1162,7 +1332,7 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
      jump_delay: f32,
      jump_delay_obstacle: f32,
      jump_hold: u32,
-@@ -97,6 +98,22 @@
+@@ -97,6 +98,24 @@
      spread_offset: usize,
      patrol_target: Option<Vector3>,
      last_moved_from_cap: f32,
@@ -1177,6 +1347,8 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
 +    next_lookahead_time: f32,
 +    last_path_tick: f32,
 +    last_jump_log_time: f32,
++    titan_target_ok: bool,
++    next_titan_target_check: f32,
 +    blocked_target_pos: [Vector3; 4],
 +    blocked_target_until: [f32; 4],
 +    blocked_target_slot: usize,
@@ -1185,7 +1357,7 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
  }
  
  #[derive(Debug)]
-@@ -352,6 +369,28 @@
+@@ -352,6 +371,28 @@
              .expect("failed to register the bot_uwufy convar"),
          );
  
@@ -1214,7 +1386,7 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
          _ = engine.register_concommand_with_completion(
              "bot_spawn",
              spawn_fake_player_command,
-@@ -590,29 +629,32 @@
+@@ -590,29 +631,32 @@
  }
  
  fn choose_team_ffa(max_teams: u32) -> i32 {
@@ -1267,7 +1439,7 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
  }
  
  fn choose_team() -> i32 {
-@@ -637,6 +679,15 @@
+@@ -637,6 +681,15 @@
      let mut clan_tag = PLUGIN.wait().bots.clang_tag.lock();
      *clan_tag = new_clan_tag;
  }
@@ -1287,7 +1459,7 @@ diff --git a/bp_ort/src/navmesh/metrics.rs b/bp_ort/src/navmesh/metrics.rs
 new file mode 100644
 --- /dev/null
 +++ b/bp_ort/src/navmesh/metrics.rs
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,163 @@
 +use std::sync::atomic::{AtomicI32, AtomicU32, AtomicU64, Ordering};
 +use rrplug::high::vector::Vector3;
 +
@@ -1322,6 +1494,8 @@ new file mode 100644
 +counter!(NAV_SEGMENT_REJECT);
 +counter!(NAV_TARGET_BLOCKED);
 +counter!(NAV_JUMP_START);
++counter!(NAV_JUMP_SKIPPED);
++counter!(NAV_TITAN_UNREACHABLE);
 +
 +pub static NAV_JUMP_TYPE_COUNTS: [AtomicU64; 21] = [const { AtomicU64::new(0) }; 21];
 +
@@ -1422,9 +1596,10 @@ new file mode 100644
 +        get(&NAV_QUERY_SWITCH_FAIL)
 +    );
 +    log::info!(
-+        "nav follow: jumptags={} jumpstart={} stuck_reset={} progress_stuck={} lookahead={} avoid={} blocked={} seg_checks={} seg_reject={} target_blocked={}",
++        "nav follow: jumptags={} jumpstart={} jumpskip={} stuck_reset={} progress_stuck={} lookahead={} avoid={} blocked={} seg_checks={} seg_reject={} target_blocked={} titan_unreach={}",
 +        get(&NAV_JUMP_TAGGED),
 +        get(&NAV_JUMP_START),
++        get(&NAV_JUMP_SKIPPED),
 +        get(&NAV_STUCK_RESET),
 +        get(&NAV_PROGRESS_STUCK),
 +        get(&NAV_LOOKAHEAD_SKIP),
@@ -1432,7 +1607,8 @@ new file mode 100644
 +        get(&NAV_TRACE_BLOCKED),
 +        get(&NAV_SEGMENT_CHECKS),
 +        get(&NAV_SEGMENT_REJECT),
-+        get(&NAV_TARGET_BLOCKED)
++        get(&NAV_TARGET_BLOCKED),
++        get(&NAV_TITAN_UNREACHABLE)
 +    );
 +    let jump_type_counts = NAV_JUMP_TYPE_COUNTS
 +        .iter()
@@ -1470,7 +1646,7 @@ diff --git a/bp_ort/src/navmesh/mod.rs b/bp_ort/src/navmesh/mod.rs
 diff --git a/bp_ort/src/navmesh/navigation.rs b/bp_ort/src/navmesh/navigation.rs
 --- a/bp_ort/src/navmesh/navigation.rs
 +++ b/bp_ort/src/navmesh/navigation.rs
-@@ -7,17 +7,23 @@
+@@ -7,20 +7,29 @@
  use super::{
      Hull, JumpTypes, RECAST_DETOUR, RecastDetour,
      bindings::{dtNavMeshQuery, dtPolyRef, dtQueryFilter},
@@ -1496,7 +1672,13 @@ diff --git a/bp_ort/src/navmesh/navigation.rs b/bp_ort/src/navmesh/navigation.rs
  
      #[error("path not found between {0:?} and {1:?}")]
      PathNotFound(Vector3, Vector3),
-@@ -31,6 +37,7 @@
++
++    #[error("path only partially reaches from {0:?} to {1:?}")]
++    PathPartial(Vector3, Vector3),
+ }
+ 
+ #[derive(Debug)]
+@@ -31,6 +40,7 @@
      pub filter: dtQueryFilter,
      path: Vec<dtPolyRef>,
      pub path_points: Vec<Vector3>,
@@ -1504,7 +1686,7 @@ diff --git a/bp_ort/src/navmesh/navigation.rs b/bp_ort/src/navmesh/navigation.rs
      pub end_point: Option<Vector3>,
      jump_types: Vec<u8>,
      straigth_path_points: Vec<Vector3>,
-@@ -41,8 +48,19 @@
+@@ -41,8 +51,19 @@
  
  impl Navigation {
      pub fn new(hull: Hull) -> Option<Self> {
@@ -1525,7 +1707,7 @@ diff --git a/bp_ort/src/navmesh/navigation.rs b/bp_ort/src/navmesh/navigation.rs
              extents: hull_to_extents(hull),
              hull,
              filter: dtQueryFilter {
-@@ -66,6 +84,7 @@
+@@ -66,6 +87,7 @@
              },
              path: Vec::with_capacity(PATH_CAPACITY),
              path_points: Vec::with_capacity(PATH_CAPACITY),
@@ -1533,7 +1715,7 @@ diff --git a/bp_ort/src/navmesh/navigation.rs b/bp_ort/src/navmesh/navigation.rs
              end_point: None,
              jump_types: vec![u8::MAX; PATH_CAPACITY],
              straigth_path: Vec::with_capacity(PATH_CAPACITY),
-@@ -77,11 +96,17 @@
+@@ -77,11 +99,17 @@
  
      pub fn switch_query(&mut self, hull: Hull) -> Option<()> {
          self.path.clear();
@@ -1554,7 +1736,7 @@ diff --git a/bp_ort/src/navmesh/navigation.rs b/bp_ort/src/navmesh/navigation.rs
  
          Some(())
      }
-@@ -92,47 +117,66 @@
+@@ -92,47 +120,66 @@
          end_point: Vector3,
          dt_funcs: &RecastDetour,
      ) -> Result<(), NavigationError> {
@@ -1652,7 +1834,7 @@ diff --git a/bp_ort/src/navmesh/navigation.rs b/bp_ort/src/navmesh/navigation.rs
              (dt_funcs.dtNavMeshQuery__findPath)(
                  &mut self.query,
                  ref_start,
-@@ -141,23 +185,35 @@
+@@ -141,23 +188,46 @@
                  &end,
                  &self.filter,
                  self.path.as_mut_ptr(),
@@ -1682,7 +1864,8 @@ diff --git a/bp_ort/src/navmesh/navigation.rs b/bp_ort/src/navmesh/navigation.rs
          }
 -
 -        self.end_point = Some(end_point);
-+        if (path_status & 0x40000000) == 0 {
++        let path_partial = (path_status & 0x40000000) == 0;
++        if path_partial {
 +            nav_metrics::bump(&nav_metrics::NAV_PATH_PARTIAL);
 +            log::debug!(
 +                "navigation path status 0x{path_status:08x} with {path_count} polys"
@@ -1691,11 +1874,21 @@ diff --git a/bp_ort/src/navmesh/navigation.rs b/bp_ort/src/navmesh/navigation.rs
 +            nav_metrics::bump(&nav_metrics::NAV_PATH_SUCCESS);
 +        }
 +
++        // A partial path ends wherever the Titan query ran out of navmesh.
++        // Following it makes a Titan push into doorways and small rooms that
++        // its hull cannot enter, then repath and oscillate. Titans must only
++        // follow complete paths; human-sized bots keep the existing partial
++        // fallback behavior.
++        if path_partial && self.hull == Hull::Titan {
++            self.clear_path();
++            return Err(NavigationError::PathPartial(start, end));
++        }
++
 +        self.end_point = Some(end);
  
          let mut straight_size = 0;
          unsafe {
-@@ -167,34 +223,48 @@
+@@ -167,34 +237,48 @@
                  &end,
                  self.path.as_ptr(),
                  self.jump_types.as_ptr(),
@@ -1755,7 +1948,7 @@ diff --git a/bp_ort/src/navmesh/navigation.rs b/bp_ort/src/navmesh/navigation.rs
              let mut prev_point = start;
              self.path
                  .iter()
-@@ -220,13 +290,96 @@
+@@ -220,13 +304,96 @@
                  })
                  .rev()
                  .collect_into(&mut self.path_points);
@@ -1853,7 +2046,7 @@ diff --git a/bp_ort/src/navmesh/navigation.rs b/bp_ort/src/navmesh/navigation.rs
      }
  
      pub fn random_point_around(
-@@ -273,6 +426,27 @@
+@@ -273,6 +440,27 @@
      }
  }
  
@@ -1881,7 +2074,7 @@ diff --git a/bp_ort/src/navmesh/navigation.rs b/bp_ort/src/navmesh/navigation.rs
  fn generate_nav_query(hull: Hull, prev_query: Option<&dtNavMeshQuery>) -> Option<dtNavMeshQuery> {
      let mut query = prev_query
          .map(|query| MaybeUninit::new(query.clone()))
-@@ -284,12 +458,12 @@
+@@ -284,12 +472,12 @@
          (dt_funcs.ZeroOutdtNavMesh)(query.as_mut_ptr());
          let hull_index = (dt_funcs.GetNavMeshHullIndex)(hull as i32);
  

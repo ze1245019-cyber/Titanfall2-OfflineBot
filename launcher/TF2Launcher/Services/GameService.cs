@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -24,6 +25,9 @@ namespace TF2Launcher.Services
                 ["c7cd9fdaf7dd304d809f7bf7b65400ec43037ab8562db8d063cf45375e60ee8a"] = "AI 导航 v4",
                 ["5f083fede89525fe740d35b32a7db1c35daa950d32810e4664f79198e41c63dc"] = "AI 导航 v1",
                 ["a8ac03b6063a30d57b129d2b692a12bdea4648dd6ac46775f39bae042b790247"] = "AI Bot v1",
+                ["c17c2ce6d3e39f677ac3df78a13060b315931b7691df718e04341339f8e83a26"] = "AI 导航 v1.2",
+                ["f49000c92d423c0ea591080b5f3645f7147add7eb902091d9a5872d789836156"] = "AI 导航 v1.3",
+                ["03db4a779c919de5a22e87f499be5100d753bd305a6083c1b343c69289317dc2"] = "AI 导航 P1",
                 ["8f140694765cbdfe52725a4c0d263c8f78af2646cd895f854f5568611b34c1d0"] = "原版 bp-ort"
             };
 
@@ -153,6 +157,7 @@ namespace TF2Launcher.Services
 
             if (status.OfflinePackageFound)
             {
+                ReadOfflineVersion(gamePath, status);
                 CommandResult result = RunPowerShellScript(
                     switchScript,
                     new[] { "-Mode", "Status", "-NoLaunch" },
@@ -193,6 +198,36 @@ namespace TF2Launcher.Services
             }
 
             return status;
+        }
+
+        private static void ReadOfflineVersion(string gamePath, GameStatus status)
+        {
+            string versionFile = Path.Combine(gamePath, "TF2BOT_Offline", "version.json");
+            if (!File.Exists(versionFile))
+            {
+                return;
+            }
+
+            try
+            {
+                using JsonDocument document = JsonDocument.Parse(File.ReadAllText(versionFile));
+                JsonElement root = document.RootElement;
+                status.OfflineVersion = GetVersionString(root, "version", "未知").TrimStart('v', 'V');
+                status.OfflineBuildDate = GetVersionString(root, "buildDate", "");
+                status.OfflinePluginHash = GetVersionString(root, "pluginSha256", "");
+                status.OfflineVersionKnown = status.OfflineVersion != "未知";
+            }
+            catch
+            {
+                // A malformed version file should not break status detection.
+            }
+        }
+
+        private static string GetVersionString(JsonElement element, string name, string fallback)
+        {
+            return element.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString() ?? fallback
+                : fallback;
         }
 
         public async Task<CommandResult> RunModeAsync(string gamePath, string mode, bool noLaunch = false)

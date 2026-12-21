@@ -37,12 +37,14 @@ namespace TF2Launcher.Services
         public static string SettingsFile => Path.Combine(DataDir, "settings.json");
         public static string BackupsDir => Path.Combine(DataDir, "Backups");
         public static string TempDir => Path.Combine(DataDir, "Temp");
+        public static string FeedbackDir => Path.Combine(DataDir, "Feedback");
 
         public static void Ensure()
         {
             Directory.CreateDirectory(DataDir);
             Directory.CreateDirectory(BackupsDir);
             Directory.CreateDirectory(TempDir);
+            Directory.CreateDirectory(FeedbackDir);
         }
     }
 }
