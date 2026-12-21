@@ -2,7 +2,7 @@
 
 TF2 Launcher 是 Titanfall 2 离线 Bot 项目的 Windows 桌面启动器，使用 **C# / WPF / .NET 8** 编写。
 
-## 功能（v0.1.0）
+## 功能（v0.1.1）
 
 - 检测游戏目录、Northstar、bp-ort 插件、离线模组与原始备份
 - 启动离线 Bot TDM 6v6、手动选图/建房和正版模式
@@ -39,9 +39,11 @@ dotnet publish launcher\TF2Launcher\TF2Launcher.csproj -c Release -r win-x64 --s
 
 ## 数据位置
 
-- 设置：`%LOCALAPPDATA%\TF2Launcher\settings.json`
-- 备份：`%LOCALAPPDATA%\TF2Launcher\Backups`
-- 临时目录：`%LOCALAPPDATA%\TF2Launcher\Temp`
+优先使用 `%LOCALAPPDATA%\TF2Launcher`。如果该目录不可写，会依次回退到启动器程序目录下的 `data` 文件夹和系统临时目录。
+
+- 设置：`settings.json`
+- 备份：`Backups`
+- 临时目录：`Temp`
 
 ## 当前限制
 

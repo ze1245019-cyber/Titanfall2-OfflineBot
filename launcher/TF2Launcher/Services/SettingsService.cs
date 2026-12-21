@@ -39,9 +39,17 @@ namespace TF2Launcher.Services
 
         public static void Save(LauncherSettings settings)
         {
-            LauncherPaths.Ensure();
-            string json = JsonSerializer.Serialize(settings, Options);
-            File.WriteAllText(LauncherPaths.SettingsFile, json);
+            try
+            {
+                LauncherPaths.Ensure();
+                string json = JsonSerializer.Serialize(settings, Options);
+                File.WriteAllText(LauncherPaths.SettingsFile, json);
+            }
+            catch
+            {
+                // Settings persistence must never prevent the launcher from opening.
+                // The in-memory settings remain usable for this session.
+            }
         }
     }
 }

@@ -38,7 +38,9 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 
 仓库包含一个新的 Windows 桌面启动器源码，位于 [`launcher/TF2Launcher`](launcher/TF2Launcher/)。它使用 WPF 和 .NET 8 构建，界面采用深色主题，并与现有 `TF2BOT_Offline` 脚本集成。
 
-当前版本 v0.1.0 包含：
+[下载 TF2 Launcher v0.1.1](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/launcher-v0.1.1)
+
+当前版本 v0.1.1 包含：
 
 - 游戏、Northstar、Bot 插件、离线补丁与备份状态检测
 - 一键启动离线 Bot TDM 6v6、手动选图模式和正版模式

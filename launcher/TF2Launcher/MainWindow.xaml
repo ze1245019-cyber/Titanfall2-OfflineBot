@@ -121,7 +121,7 @@
                             <TextBlock Text="TITANFALL 2" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="Bold" />
                             <TextBlock Text="OFFLINE BOT EDITION" FontSize="9" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,10" />
                             <Border Height="1" Background="{StaticResource BorderSoftBrush}" Margin="0,0,0,10" />
-                            <TextBlock Text="TF2 Launcher · v0.1.0" FontSize="10" Foreground="{StaticResource DimBrush}" />
+                            <TextBlock Text="TF2 Launcher · v0.1.1" FontSize="10" Foreground="{StaticResource DimBrush}" />
                         </StackPanel>
                     </Border>
                 </Grid>

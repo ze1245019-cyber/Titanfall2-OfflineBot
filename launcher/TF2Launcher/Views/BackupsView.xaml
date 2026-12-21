@@ -55,9 +55,9 @@
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="520" />
                                             <TextBlock Margin="0,4,0,0" FontSize="11" Foreground="{StaticResource MutedBrush}">
-                                                <Run Text="{Binding DateText}" />
+                                                <Run Text="{Binding DateText, Mode=OneWay}" />
                                                 <Run Text="  ·  " Foreground="{StaticResource DimBrush}" />
-                                                <Run Text="{Binding SizeText}" />
+                                                <Run Text="{Binding SizeText, Mode=OneWay}" />
                                             </TextBlock>
                                         </StackPanel>
                                     </StackPanel>

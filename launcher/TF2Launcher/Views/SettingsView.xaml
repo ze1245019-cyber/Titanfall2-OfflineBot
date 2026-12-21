@@ -53,7 +53,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="版本" Foreground="{StaticResource DimBrush}" />
-                        <TextBlock x:Name="VersionText" Grid.Column="1" Text="0.1.0" Foreground="{StaticResource TextBrush}" />
+                        <TextBlock x:Name="VersionText" Grid.Column="1" Text="0.1.1" Foreground="{StaticResource TextBrush}" />
                     </Grid>
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                         <Button Style="{StaticResource SmallButtonStyle}" Content="打开 GitHub 仓库" Click="OpenGitHub_Click" />

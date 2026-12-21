@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased - TF2 Launcher v0.1.0
+## Unreleased - TF2 Launcher v0.1.1
+
+- Fixed the backup list read-only `Run.Text` bindings (`DateText` and `SizeText`) that could cause repeated WPF binding error dialogs.
+- Made settings writes fail-safe so a locked or read-only settings file does not prevent startup.
+- Added a writable data-directory fallback: LocalAppData, then the launcher's `data` folder, then the temporary directory.
+- Unhandled UI errors now show one dialog and close instead of cascading into repeated dialogs.
+- Updated launcher version metadata to 0.1.1.
+
+## TF2 Launcher v0.1.0
 
 - Added a WPF / .NET 8 desktop launcher in `launcher/TF2Launcher`.
 - Added game, Northstar, bp-ort plugin and offline-patch status detection.
