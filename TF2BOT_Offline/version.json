@@ -1,7 +1,7 @@
 {
   "name": "TF2BOT Offline Bot",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "buildDate": "2026-12-21",
-  "pluginSha256": "03db4a779c919de5a22e87f499be5100d753bd305a6083c1b343c69289317dc2",
-  "notes": "P1 jump gating, Titan small-space protection and launcher integration"
+  "pluginSha256": "6bae5bdbe954d78144e20f6609556cbea9a64f62b51b4fdf5669005a175bb626",
+  "notes": "P1 jump gating, obstacle-jump cooldown, Titan small-space protection"
 }

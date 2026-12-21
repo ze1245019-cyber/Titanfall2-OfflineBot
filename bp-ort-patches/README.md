@@ -15,6 +15,7 @@ git apply ..\Titanfall2-OfflineBot\bp-ort-patches\bp-ort-ai-improvements.patch
 
 - `bp_ort/src/bots/cmds_utils.rs`
   - Type-specific jump gating for small objects, crates, short walls and same-level short jumps using low-obstacle trace, height and cooldown checks.
+  - Obstacle-avoidance jumps are delayed until avoid has been active 0.25s and use a 1.8s cooldown.
   - Height-only jumps now require a low obstacle trace; enables `start_jump` verbose events and `NAV_JUMP_SKIPPED`.
   - Titan partial paths are rejected with `PathPartial`; Titan paths whose end snaps more than 160 units from the requested target are blocked for 10 seconds.
 - `bp_ort/src/navmesh/navigation.rs`

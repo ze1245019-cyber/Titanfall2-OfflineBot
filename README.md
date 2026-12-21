@@ -5,7 +5,7 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 > 需要自备 Steam 版 Titanfall 2 `v2_0_11_0` 和 Northstar `v1.31.16`。本仓库不包含游戏本体、Northstar 本体或 EA App。请使用自己合法拥有的游戏。
 
 - [下载 TF2 Launcher v0.3.0](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/launcher-v0.3.0)（推荐；支持版本页、脱敏 Bug 反馈包和一键安装）
-- [下载离线 Bot v1.4.0 完整包](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/offline-v1.4.0)
+- [下载离线 Bot v1.4.1 完整包](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/offline-v1.4.1)
 
 ## 功能
 
@@ -19,7 +19,7 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 - **随机唯一配装**：每局重新洗牌；前 20 个 Bot 主武器互不重复，副武器、手枪、手雷、被动、铁驭装甲与泰坦职业独立随机，并校验完整配装签名不重复。
 - **泰坦 AI**：泰坦 Bot 优先攻击可见敌方泰坦，按职业保持不同交战距离，具备后撤脱离、受控闪避和真实距离判定。
 - **泰坦小空间保护**：泰坦只跟随完整可达路径，拒绝部分路径和目标落点超出 Titan navmesh 160 单位的目标；可见敌人位于狭小空间时泰坦会在外侧保持射击，不再往门洞和小房间里挤。
-- **跳跃分级**：按小物体、箱子、短墙、同层短跳分别判断，只在靠近节点、低处有真实阻挡或高度变化时起跳，并增加按类型冷却；P1 实测前 5 秒起跳次数从 17 降到 8。
+- **跳跃分级**：按小物体、箱子、短墙、同层短跳分别判断，只在靠近节点、低处有真实阻挡或高度变化时起跳，并增加按类型冷却；侧移避障跳跃延迟到 0.25 秒后且冷却 1.8 秒。`mp_forwardbase_kodai` 开局前 5 秒起跳次数由 v1.3 的 17 降至 v1.4.1 的 5。
 - **开局分道与目标修复**：Bot 开局优先选择最近敌人，并在前 30 秒按横向车道分散前进。
 - **防卡墙**：脚本层静止检测 + bp-ort 插件层避障跳跃冷却。
 - **地图感知寻路**：直接使用游戏 navmesh 路径，加入可走性前瞻、墙体侧向探测、按路线进度判断卡墙与快速重寻路。
@@ -31,7 +31,7 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 ## 安装
 
 1. 安装 Steam 版 Titanfall 2 `v2_0_11_0`。也可以打开 TF2 Launcher v0.3.0 的“更新”页面，点击“一键安装 / 更新离线 Bot”，启动器会在缺少 Northstar 时自动下载 Northstar v1.31.16。
-2. 手动安装时，从 [Releases](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases) 下载离线 Bot v1.4.0 完整压缩包，并安装 Northstar `v1.31.16`。
+2. 手动安装时，从 [Releases](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases) 下载离线 Bot v1.4.1 完整压缩包，并安装 Northstar `v1.31.16`。
 3. 解压后把以下内容复制到游戏根目录（和 `Titanfall2.exe` 同一级）：
    - `TF2BOT_Offline` 文件夹
    - 根目录的 `.bat` 文件和 `使用教程.md`

@@ -2,8 +2,9 @@ bp_ort plugin - modified offline AI navigation / P1 build
 Source: https://github.com/catornot/bp-ort
 License: Apache-2.0 (see bp-ort.LICENSE)
 
-Changes in this build (Offline Bot v1.4.0):
+Changes in this build (Offline Bot v1.4.1):
 - P1 jump gating: jump links are handled by type (small object / crate / short wall / same-level short jump), only near the waypoint, with low-obstacle trace and height checks plus per-type cooldowns. Height-only jumps now require a real low obstacle.
+- Obstacle-avoidance jumps now wait 0.25s into the sidestep and use a 1.8s cooldown, removing the old immediate 0.9s hop during every avoid.
 - Added `jump_start` verbose events, `jumpskip` counter and per-type metrics to measure meaningless jumping.
 - P1 Titan navigation: Titan hull partial paths are rejected instead of followed into unreachable doorways/rooms; Titan targets snapped more than 160 units off the Titan navmesh are blacklisted for 10 seconds; visible targets outside the Titan hull cause the Titan to hold position and shoot rather than drive into a small room.
 - Added `titan_unreach` metrics and `titan_unreachable` events.
@@ -13,5 +14,5 @@ Changes in this build (Offline Bot v1.4.0):
 - Titan AI from v1.3 retained: enemy Titan priority, class engagement ranges, range hold/backpedal, cooldown dodge, corrected distance math and melee ranges.
 
 Build date: 2026-12-21
-SHA-256: 03db4a779c919de5a22e87f499be5100d753bd305a6083c1b343c69289317dc2
+SHA-256: 6bae5bdbe954d78144e20f6609556cbea9a64f62b51b4fdf5669005a175bb626
 Size: 3177486 bytes

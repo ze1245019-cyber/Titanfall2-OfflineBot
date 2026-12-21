@@ -595,7 +595,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
  
  pub fn look_at(origin: Vector3, target: Vector3) -> Vector3 {
      let diff = target - origin;
-@@ -30,24 +87,213 @@
+@@ -30,24 +87,214 @@
      Vector3::new(-anglex, angley, 0.)
  }
  
@@ -678,7 +678,8 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +    target: Vector3,
 +) {
 +    local_data.avoid_side = choose_avoid_side(helper, player, origin, target);
-+    local_data.avoid_until = time(helper) + BOT_AVOID_SECONDS;
++    local_data.avoid_start = time(helper);
++    local_data.avoid_until = local_data.avoid_start + BOT_AVOID_SECONDS;
 +    local_data.next_obstacle_check = time(helper) + 0.15;
 +    nav_metrics::bump(&nav_metrics::NAV_AVOID_START);
 +    nav_metrics::log_nav_event(
@@ -810,7 +811,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
          return false;
      }
  
-@@ -72,24 +318,102 @@
+@@ -72,24 +319,102 @@
          .unwrap_or(true)
          || nav.path_points.is_empty()
      {
@@ -919,7 +920,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
      }
  
      if nav
-@@ -98,42 +422,278 @@
+@@ -98,42 +423,278 @@
          .unwrap_or(true)
          || nav.path_points.is_empty()
      {
@@ -1221,7 +1222,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
  
      true
  }
-@@ -151,6 +711,7 @@
+@@ -151,6 +712,7 @@
      helper: &'a CUserCmdHelper,
      player_index: Option<u32>,
      targets_locks: Option<&[(f32, u32)]>,
@@ -1229,7 +1230,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
  ) -> Option<(&'a mut CPlayer, bool)> {
      const BOT_VIEW: f32 = 270_f32;
      let mut v = Vector3::ZERO;
-@@ -166,7 +727,13 @@
+@@ -166,7 +728,13 @@
              .map(|(target, player)| (target, player, distance(target, pos)))
              .filter(|(_, _, dis)| *dis <= BOT_VISON_RANGE)
              .collect::<Vec<(Vector3, &mut CPlayer, f32)>>();
@@ -1244,7 +1245,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
  
          possible_targets
              .into_iter()
-@@ -212,7 +779,7 @@
+@@ -212,7 +780,7 @@
      helper: &'a CUserCmdHelper,
  ) -> Option<&'a mut CPlayer> {
      distance_iterator(&pos, enemy_player_iterator(team, helper))
@@ -1253,7 +1254,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
          .map(|(_, player)| player)
  }
  
-@@ -365,26 +932,38 @@
+@@ -365,26 +933,45 @@
      }
  }
  
@@ -1299,8 +1300,15 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +    let on_ground = unsafe {
 +        (helper.sv_funcs.is_on_ground)(nudge_type::<&CBaseEntity>(player))
 +    } != 0;
-+    if on_ground && is_timedout(local_data.jump_delay_obstacle, helper, 0.9) {
-+        local_data.jump_delay_obstacle = time(helper);
++    let now = time(helper);
++    // Obstacle avoidance lasts only 0.6s. Waiting until it has been active for
++    // a moment and widening the cooldown keeps bots from hopping every time
++    // they sidestep a wall; real traversal jumps still use their own gates.
++    if on_ground
++        && now - local_data.avoid_start >= 0.25
++        && is_timedout(local_data.jump_delay_obstacle, helper, 1.8)
++    {
++        local_data.jump_delay_obstacle = now;
 +        local_data.jump_hold = 4;
 +        nav_metrics::bump(&nav_metrics::NAV_JUMP_START);
 +    }
@@ -1332,7 +1340,7 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
      jump_delay: f32,
      jump_delay_obstacle: f32,
      jump_hold: u32,
-@@ -97,6 +98,24 @@
+@@ -97,6 +98,25 @@
      spread_offset: usize,
      patrol_target: Option<Vector3>,
      last_moved_from_cap: f32,
@@ -1342,6 +1350,7 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
 +    path_progress_time: f32,
 +    waypoint_best_distance: f32,
 +    avoid_until: f32,
++    avoid_start: f32,
 +    avoid_side: f32,
 +    next_obstacle_check: f32,
 +    next_lookahead_time: f32,
@@ -1357,7 +1366,7 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
  }
  
  #[derive(Debug)]
-@@ -352,6 +371,28 @@
+@@ -352,6 +372,28 @@
              .expect("failed to register the bot_uwufy convar"),
          );
  
@@ -1386,7 +1395,7 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
          _ = engine.register_concommand_with_completion(
              "bot_spawn",
              spawn_fake_player_command,
-@@ -590,29 +631,32 @@
+@@ -590,29 +632,32 @@
  }
  
  fn choose_team_ffa(max_teams: u32) -> i32 {
@@ -1439,7 +1448,7 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
  }
  
  fn choose_team() -> i32 {
-@@ -637,6 +681,15 @@
+@@ -637,6 +682,15 @@
      let mut clan_tag = PLUGIN.wait().bots.clang_tag.lock();
      *clan_tag = new_clan_tag;
  }

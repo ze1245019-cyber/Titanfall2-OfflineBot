@@ -1,5 +1,12 @@
 # Changelog
 
+## Offline Bot v1.4.1
+
+- Further jump reduction: obstacle-avoidance jumps now require sidestep to be active for 0.25s and use a 1.8s cooldown (was immediate with 0.9s cooldown). This removes the old hop on nearly every avoid.
+- Bumped offline package version metadata/plugin SHA-256 for the v1.4.1 plugin.
+- Verified on `mp_forwardbase_kodai` TDM: first-5-second jump starts dropped from 17 (v1.3.0) to 8 (v1.4.0) to 5 (v1.4.1); no plugin panic or script error.
+- Launcher v0.3.0 version page will show current v1.4.1 and recommend updating from v1.4.0/v1.3.0.
+
 ## Offline Bot v1.4.0
 
 - P1 jump reduction: jump links now use type-specific distance, low-obstacle trace, height and cooldown rules; same-level short jumps require very close proximity; height-only jumps require a real low obstacle.
