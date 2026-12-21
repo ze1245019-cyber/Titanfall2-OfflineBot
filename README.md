@@ -4,8 +4,8 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 
 > 需要自备 Steam 版 Titanfall 2 `v2_0_11_0` 和 Northstar `v1.31.16`。本仓库不包含游戏本体、Northstar 本体或 EA App。请使用自己合法拥有的游戏。
 
-- [下载 TF2 Launcher v0.3.0](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/launcher-v0.3.0)（推荐；支持版本页、脱敏 Bug 反馈包和一键安装）
-- [下载离线 Bot v1.4.1 完整包](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/offline-v1.4.1)
+- [下载 TF2 Launcher v0.3.1](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/launcher-v0.3.1)（推荐；支持边境防御入口、版本页、脱敏 Bug 反馈包和一键安装）
+- [下载离线 Bot v1.4.2 完整包](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/offline-v1.4.2)
 
 ## 功能
 
@@ -14,6 +14,7 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 - **Bot 入场**：TDM、TT 等 `classic_mp` 双队模式在运兵船开场前生成 Bot，一起坐运兵船。
 - **人数控制**：默认 TDM 6v6（1 名玩家 + 11 个 Bot），受当前模式 `max_players` / `max_teams` 限制。
 - **手动模式**：私人比赛大厅显示 5 个占位 Bot，可自行选择地图和模式。
+- **边境防御（实验）**：启动器新增“启动边境防御（简单 · 实验）”按钮，使用 `mp_forwardbase_kodai` + `fd_easy` + `+mp_gamemode fd` 进入 4 人合作模式，自动生成 3 个队友 Bot；原生敌人波次和采集机可以运行。当前 Bot 还不会主动瞄准边境防御的 NPC 敌人，属于实验入口。
 - **模式 AI**：CTF / CTF Comp / Raid 使用夺旗类 AI，CP 使用据点类 AI，`hh` 使用对应模式 AI，其余使用通用战斗 AI。
 - **电池小偷**：双队模式中每队最多 2 个 Pilot Bot 尝试偷敌方泰坦电池并运回己方泰坦。
 - **随机唯一配装**：每局重新洗牌；前 20 个 Bot 主武器互不重复，副武器、手枪、手雷、被动、铁驭装甲与泰坦职业独立随机，并校验完整配装签名不重复。
@@ -31,7 +32,7 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 ## 安装
 
 1. 安装 Steam 版 Titanfall 2 `v2_0_11_0`。也可以打开 TF2 Launcher v0.3.0 的“更新”页面，点击“一键安装 / 更新离线 Bot”，启动器会在缺少 Northstar 时自动下载 Northstar v1.31.16。
-2. 手动安装时，从 [Releases](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases) 下载离线 Bot v1.4.1 完整压缩包，并安装 Northstar `v1.31.16`。
+2. 手动安装时，从 [Releases](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases) 下载离线 Bot v1.4.2 完整压缩包，并安装 Northstar `v1.31.16`。
 3. 解压后把以下内容复制到游戏根目录（和 `Titanfall2.exe` 同一级）：
    - `TF2BOT_Offline` 文件夹
    - 根目录的 `.bat` 文件和 `使用教程.md`
@@ -54,10 +55,11 @@ powershell -ExecutionPolicy Bypass -File TF2BOT_Offline\tools\NavBenchmark.ps1 -
 
 仓库包含一个新的 Windows 桌面启动器源码，位于 [`launcher/TF2Launcher`](launcher/TF2Launcher/)。它使用 WPF 和 .NET 8 构建，界面采用深色主题，并与现有 `TF2BOT_Offline` 脚本集成。
 
-[下载 TF2 Launcher v0.3.0](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/launcher-v0.3.0)
+[下载 TF2 Launcher v0.3.1](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/launcher-v0.3.1)
 
-当前版本 v0.3.0 包含：
+当前版本 v0.3.1 包含：
 
+- **边境防御实验入口**：离线 Bot 页新增“启动边境防御（简单 · 实验）”按钮，调用 `Switch-TF2Mode.ps1 -Mode FrontierDefense`，启动 Forwardbase Kodai 的 `fd_easy` 合作模式
 - **版本页**：读取离线包 `version.json`，显示当前版本、构建日期、插件哈希、最新 Release 版本以及“需要更新 / 已是最新”的明确结论
 - **Bug 反馈页**：填写问题、地图/模式、描述和复现步骤；自动收集启动器/离线 Bot/插件/游戏版本；可生成反馈 ZIP 或复制反馈文本。日志预览默认脱敏本机路径和长 ID，生成后由用户手动提交到 GitHub Issue，不会静默上传
 - 游戏、Northstar、Bot 插件、离线补丁与备份状态检测

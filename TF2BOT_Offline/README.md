@@ -95,6 +95,13 @@
 - **防卡墙第一版（脚本层）**：Pilot Bot 连续 5 秒位置变化小于 24 单位时，会被临时切换到模拟类型 1（跳跃）1.5 秒，随后恢复为电池小偷（18）或模式默认 AI（-1）。如果仍然不动，会隔一段时间再次尝试。
 - 该逻辑只覆盖 Pilot 形态，泰坦形态的寻路/卡墙仍依赖 bp-ort；静止射击的 Bot 也可能被误判并跳一下。真正的 navmesh/寻路修复仍需要进入插件层。
 
+## 边境防御（实验，v1.4.2+）
+
+- 启动器离线页的“启动边境防御（简单 · 实验）”按钮会调用 `tools\Switch-TF2Mode.ps1 -Mode FrontierDefense`。
+- 启动参数使用 `+setplaylist fd_easy +mp_gamemode fd +map mp_forwardbase_kodai`；必须同时指定 playlist 和 `mp_gamemode`，只改 playlist 会回退成 TDM。
+- 实测可进入 `GAMETYPE: fd`，预生成 3 个队友 Bot（FD 最大 4 人），HUD 显示采集机/货币，原生敌人会攻击并击倒玩家和 Bot。
+- 已知限制：当前 bp-ort Bot 只选择玩家目标，不会主动瞄准 Frontier Defense 的 NPC 敌人；同时 Northstar 的 FD 直接启动可能显示异常波次文字。该入口标记为实验性。
+
 ## 随机唯一配装（v1.3+）
 
 - 每局重新洗牌；前 20 个 Bot 主武器互不重复，副武器、手枪、手雷、两个被动、铁驭装甲、种族与泰坦职业随机。

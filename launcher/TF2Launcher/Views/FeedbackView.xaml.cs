@@ -45,7 +45,7 @@ namespace TF2Launcher.Views
         private void UpdateEnvironment()
         {
             GameStatus status = _context.Status;
-            Version launcher = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 3, 0);
+            Version launcher = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 3, 1);
             var builder = new StringBuilder();
             builder.AppendLine($"TF2 Launcher: v{launcher.Major}.{launcher.Minor}.{Math.Max(0, launcher.Build)}");
             builder.AppendLine(status.GameFound ? $"Game: Titanfall 2 {status.GameVersion}" : "Game: 未找到");

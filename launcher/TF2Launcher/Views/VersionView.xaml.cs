@@ -92,7 +92,7 @@ namespace TF2Launcher.Views
             OpenFolderButton.IsEnabled = status.OfflinePackageFound;
             GoUpdateButton.IsEnabled = status.GameFound;
 
-            Version launcher = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 3, 0);
+            Version launcher = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 3, 1);
             LauncherVersionText.Text = $"TF2 Launcher v{launcher.Major}.{launcher.Minor}.{Math.Max(0, launcher.Build)}";
         }
 

@@ -1,5 +1,7 @@
 ﻿param(
     [string]$Map = 'mp_forwardbase_kodai',
+    [string]$Playlist = 'tdm',
+    [string]$GameMode = '',
     [switch]$SkipPatch,
     [switch]$NoCleanupWatcher,
     [switch]$ManualLobby,
@@ -290,7 +292,8 @@ bot_manager_min 2
     $uid = Get-LocalUid
     $matchArgs = ''
     if (-not $ManualLobby) {
-        $matchArgs = " +map $Map +setplaylist tdm"
+        $modeArg = if ([string]::IsNullOrWhiteSpace($GameMode)) { '' } else { " +mp_gamemode $GameMode" }
+        $matchArgs = " +setplaylist $Playlist$modeArg +map $Map"
     }
     $argsText = "-multiple -enablechathooks +ns_has_agreed_to_send_token 2 +grant_admin $uid,1000000000002 +ns_auth_allow_insecure 1 +ns_masterserver_hostname http://127.0.0.1:8765 +name OfflinePlayer" + $matchArgs
     [System.IO.File]::WriteAllText((Join-Path $GameDir 'ns_startup_args.txt'), $argsText, $Utf8NoBom)

@@ -107,6 +107,11 @@ namespace TF2Launcher.Views
             await RunModeAsync("Offline", false);
         }
 
+        private async void StartFrontierDefense_Click(object sender, RoutedEventArgs e)
+        {
+            await RunModeAsync("FrontierDefense", false);
+        }
+
         private async void StartManual_Click(object sender, RoutedEventArgs e)
         {
             await RunModeAsync("Manual", false);
@@ -166,6 +171,7 @@ namespace TF2Launcher.Views
         private void SetButtonsEnabled(bool enabled)
         {
             OfflineButton.IsEnabled = enabled;
+            FrontierDefenseButton.IsEnabled = enabled;
             ManualButton.IsEnabled = enabled;
             OfficialButton.IsEnabled = enabled;
             SwitchOfficialOnlyButton.IsEnabled = enabled;

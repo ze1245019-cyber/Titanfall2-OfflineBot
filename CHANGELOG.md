@@ -1,5 +1,18 @@
 # Changelog
 
+## Offline Bot v1.4.2
+
+- Added `-Playlist` and `-GameMode` options to `Start-OfflineBots.ps1`; command line now starts with `+setplaylist ... +mp_gamemode ... +map ...`.
+- Added experimental `FrontierDefense` mode to `Switch-TF2Mode.ps1`: `mp_forwardbase_kodai`, `fd_easy`, `+mp_gamemode fd`.
+- Verified offline launch reaches `GAMETYPE: fd`, generates 3 intro Bot teammates, shows the Frontier Defense HUD (harvester/currency/bot status), and native enemies damage/kill players.
+- Known limitation: current Bot combat AI targets player entities only, so the 3 FD Bot teammates do not actively shoot Frontier Defense NPC waves.
+- Verified normal TDM launch still reaches `GAMETYPE: tdm` and completes the 20-second navigation benchmark after reordering the startup arguments.
+
+## TF2 Launcher v0.3.1
+
+- Added the “启动边境防御（简单 · 实验）” button to the Offline Bot page and wired it to `Switch-TF2Mode.ps1 -Mode FrontierDefense`.
+- Button includes an in-page note that FD Bot teammates currently do not target NPC enemies.
+
 ## Offline Bot v1.4.1
 
 - Further jump reduction: obstacle-avoidance jumps now require sidestep to be active for 0.25s and use a 1.8s cooldown (was immediate with 0.9s cooldown). This removes the old hop on nearly every avoid.

@@ -359,7 +359,7 @@ namespace TF2Launcher.Services
             Version? version = Assembly.GetExecutingAssembly().GetName().Version;
             if (version == null)
             {
-                return new Version(0, 3, 0);
+                return new Version(0, 3, 1);
             }
             return new Version(version.Major, version.Minor, Math.Max(0, version.Build));
         }
@@ -395,7 +395,7 @@ namespace TF2Launcher.Services
             {
                 Timeout = api ? TimeSpan.FromSeconds(30) : TimeSpan.FromMinutes(20)
             };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("TF2Launcher/0.3.0");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("TF2Launcher/0.3.1");
             if (api)
             {
                 client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");

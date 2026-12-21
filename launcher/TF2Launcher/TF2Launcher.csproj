@@ -10,9 +10,9 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyName>TF2Launcher</AssemblyName>
     <RootNamespace>TF2Launcher</RootNamespace>
-    <Version>0.3.0</Version>
-    <FileVersion>0.3.0.0</FileVersion>
-    <AssemblyVersion>0.3.0.0</AssemblyVersion>
+    <Version>0.3.1</Version>
+    <FileVersion>0.3.1.0</FileVersion>
+    <AssemblyVersion>0.3.1.0</AssemblyVersion>
     <Product>TF2 Launcher</Product>
     <Description>Titanfall 2 offline bot and server launcher</Description>
     <Authors>TF2 Launcher</Authors>

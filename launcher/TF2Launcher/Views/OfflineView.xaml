@@ -10,7 +10,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel>
                     <TextBlock Text="离线 Bot" Style="{StaticResource PageTitleStyle}" />
-                    <TextBlock Text="本地 TDM 6v6、手动选图与正版模式切换" Style="{StaticResource PageSubtitleStyle}" />
+                    <TextBlock Text="本地 TDM 6v6、边境防御、手动选图与正版模式切换" Style="{StaticResource PageSubtitleStyle}" />
                 </StackPanel>
                 <Button Grid.Column="1" Style="{StaticResource SmallGhostButtonStyle}" Click="Refresh_Click" VerticalAlignment="Center" Content="刷新状态" />
             </Grid>
@@ -40,6 +40,8 @@
                         <TextBlock Text="离线 Bot 模式不会启动真实的 EA App，直接进入带 Bot 的本地对局。" Style="{StaticResource BodyStyle}" Margin="0,8,0,20" />
 
                         <Button x:Name="OfflineButton" Content="启动 TDM 6v6" Style="{StaticResource PrimaryButtonStyle}" Click="StartOffline_Click" HorizontalAlignment="Left" MinWidth="180" />
+                        <Button x:Name="FrontierDefenseButton" Content="启动边境防御（简单 · 实验）" Style="{StaticResource SecondaryButtonStyle}" Click="StartFrontierDefense_Click" HorizontalAlignment="Left" Margin="0,10,0,0" MinWidth="180" />
+                        <TextBlock Text="使用 Forwardbase Kodai / fd_easy，自动生成 3 个队友 Bot。当前 Bot 不会主动瞄准边境防御的 NPC 敌人，入口保持实验性。" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Margin="0,6,18,0" />
                         <Button x:Name="ManualButton" Content="手动选图 / 建房" Style="{StaticResource SecondaryButtonStyle}" Click="StartManual_Click" HorizontalAlignment="Left" Margin="0,10,0,0" MinWidth="180" />
                         <Button x:Name="OfficialButton" Content="切换到正版模式" Style="{StaticResource GhostButtonStyle}" Click="StartOfficial_Click" HorizontalAlignment="Left" Margin="0,7,0,0" MinWidth="180" />
 

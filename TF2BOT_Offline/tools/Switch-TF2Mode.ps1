@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidateSet('GUI', 'Status', 'Official', 'Offline', 'Manual')]
+    [ValidateSet('GUI', 'Status', 'Official', 'Offline', 'Manual', 'FrontierDefense')]
     [string]$Mode = 'GUI',
     [switch]$NoLaunch,
     [switch]$NoPause
@@ -160,6 +160,21 @@ function Invoke-OfflineMode([bool]$Manual) {
     & $StartScript @params
 }
 
+function Invoke-FrontierDefenseMode {
+    if (-not (Test-Path -LiteralPath $StartScript)) {
+        throw '缺少 Start-OfflineBots.ps1。'
+    }
+    $params = @{
+        Map = 'mp_forwardbase_kodai'
+        Playlist = 'fd_easy'
+        GameMode = 'fd'
+    }
+    if ($NoLaunch) {
+        $params['NoLaunch'] = $true
+    }
+    & $StartScript @params
+}
+
 if ($Mode -eq 'Status') {
     $info = Get-ModeInfo
     Write-Host ('State=' + $info.State)
@@ -172,14 +187,16 @@ if ($Mode -eq 'Status') {
     exit 0
 }
 
-if ($Mode -in @('Official', 'Offline', 'Manual')) {
+if ($Mode -in @('Official', 'Offline', 'Manual', 'FrontierDefense')) {
     try {
         if ($Mode -eq 'Official') {
             Invoke-OfficialMode
         } elseif ($Mode -eq 'Offline') {
             Invoke-OfflineMode $false
-        } else {
+        } elseif ($Mode -eq 'Manual') {
             Invoke-OfflineMode $true
+        } else {
+            Invoke-FrontierDefenseMode
         }
         exit 0
     } catch {
