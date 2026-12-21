@@ -5,7 +5,7 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 > 需要自备 Steam 版 Titanfall 2 `v2_0_11_0` 和 Northstar `v1.31.16`。本仓库不包含游戏本体、Northstar 本体或 EA App。请使用自己合法拥有的游戏。
 
 - [下载 TF2 Launcher v0.2.0](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/launcher-v0.2.0)（推荐；支持一键安装离线 Bot 和检测更新）
-- [下载离线 Bot v1.1.0 完整包](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/offline-v1.1.0)
+- [下载离线 Bot v1.2.0 完整包](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/offline-v1.2.0)
 
 ## 功能
 
@@ -19,6 +19,8 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 - **配装多样化**：每个 Bot 分配不同的默认 Pilot / Titan 配装。
 - **开局分道与目标修复**：Bot 开局优先选择最近敌人，并在前 30 秒按横向车道分散前进。
 - **防卡墙**：脚本层静止检测 + bp-ort 插件层避障跳跃冷却。
+- **地图感知寻路**：直接使用游戏 navmesh 路径，加入可走性前瞻、墙体侧向探测、按路线进度判断卡墙与快速重寻路。
+- **目标可达性**：暂时拉黑无法到达的敌人/硬点/电池位置，Bot 会改选地图上真正能走到的目标。
 - **导航诊断**：导航查询初始化重试、最近点回退、路径错误分类和 30 秒 `nav stats` 统计。
 - **存档持久化**：手动模式保存自定义配装、铁驭、泰坦和进度（pdata）。
 - **修复 FFA 崩溃**：修复泰坦混战 / Amped Killrace 中非法 team 3–6 导致的 `Unsupported team N` 崩溃。
@@ -26,7 +28,7 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 ## 安装
 
 1. 安装 Steam 版 Titanfall 2 `v2_0_11_0`。也可以打开 TF2 Launcher v0.2.0 的“更新”页面，点击“一键安装 / 更新离线 Bot”，启动器会在缺少 Northstar 时自动下载 Northstar v1.31.16。
-2. 手动安装时，从 [Releases](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases) 下载离线 Bot v1.1.0 完整压缩包，并安装 Northstar `v1.31.16`。
+2. 手动安装时，从 [Releases](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases) 下载离线 Bot v1.2.0 完整压缩包，并安装 Northstar `v1.31.16`。
 3. 解压后把以下内容复制到游戏根目录（和 `Titanfall2.exe` 同一级）：
    - `TF2BOT_Offline` 文件夹
    - 根目录的 `.bat` 文件和 `使用教程.md`

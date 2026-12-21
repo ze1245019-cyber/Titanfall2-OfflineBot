@@ -1,15 +1,19 @@
-bp_ort plugin - modified offline AI build
+bp_ort plugin - modified offline AI navigation build
 Source: https://github.com/catornot/bp-ort
 License: Apache-2.0 (see bp-ort.LICENSE)
 
 Changes in this build:
-- FFA team selection uses valid team IDs starting at 7 instead of 3..6.
-- Battery yoinker selects the nearest enemy titan when carrying no battery, and the nearest friendly titan when carrying a battery; it no longer falls back to a friendly titan when no enemy titan exists and no battery is held.
-- Basic-combat fallback target selection and closest_player now select the nearest enemy instead of the farthest.
-- Opening lane spread: path destinations are shifted to one of 9 lateral lanes per edict for up to 30 seconds after the bot starts pathing, disabled within 350 units of the target and faded out over time.
-- Obstacle-avoidance jump cooldown is fixed so jump_hold is not reset on every frame.
-- Debug symbols stripped; built for x86_64-pc-windows-gnu with Rust nightly-2025-09-11.
+- Offline Bot v1.2.0 navigation update.
+- Path following now uses native navmesh paths with walkable-segment lookahead, engine trace checks and funnel waypoint progress tracking.
+- Opening lane spread targets are snapped back to the navmesh before pathing.
+- Real progress-based stuck detection replaces the fixed waypoint timeout: bots detect stalls by waypoint approach and directional movement, clear the route and recover quickly.
+- Deterministic obstacle avoidance picks a clearer left/right side with engine traces; proactive side-stepping only triggers for close, genuinely blocked waypoints.
+- Unreachable enemies, hardpoints and batteries are temporarily blacklisted so bots select targets that actually exist on the map navigation graph.
+- Jump handling only starts traversal jumps near the node and while grounded; jump type statistics are logged for tuning.
+- Navigation metrics now report progress stalls, lookahead skips, avoidance starts, trace blocks, segment rejects, target blocks and jump starts/types.
+- Map-time resets clear cooldowns and blocked-target memory when a new map loads.
+- Existing offline fixes retained: FFA team IDs, battery yoinker targeting, nearest-enemy targeting, lane spread, obstacle jump cooldown.
 
-Build date: 2026-12-20
-SHA-256: a8ac03b6063a30d57b129d2b692a12bdea4648dd6ac46775f39bae042b790247
-Size: 3082766 bytes
+Build date: 2026-12-21
+SHA-256: c17c2ce6d3e39f677ac3df78a13060b315931b7691df718e04341339f8e83a26
+Size: 3163662 bytes

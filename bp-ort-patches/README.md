@@ -2,7 +2,7 @@
 
 This directory contains the source patch used by the modified `bp_ort.dll`.
 
-Upstream project: https://github.com/catornot/bp-ort  
+Upstream project: https://github.com/catornot/bp-ort
 License: Apache License 2.0 (see `LICENSE-Apache-2.0.txt`)
 
 Apply from the root of an upstream bp-ort checkout:
@@ -11,39 +11,54 @@ Apply from the root of an upstream bp-ort checkout:
 git apply ..\Titanfall2-OfflineBot\bp-ort-patches\bp-ort-ai-improvements.patch
 ```
 
+## Offline Bot v1.2.0 navigation update
+
+- `bp_ort/src/navmesh/navigation.rs`
+  - Adds `nearest_point` for snapping lane-spread targets to the navmesh.
+  - Adds `segment_walkable` (multi-sample navmesh check) and `peek_next_with_jump`.
+  - Adds `append_end` repair for the straight-path fallback so bots reach the final target.
+  - Publishes jump-type statistics for tuning.
+- `bp_ort/src/navmesh/metrics.rs`
+  - Adds progress-stuck, lookahead, avoidance, trace-block, segment-check and target-block counters.
+  - Adds a per-jump-type histogram to `nav stats`.
+- `bp_ort/src/bots/cmds_utils.rs`
+  - Replaces the fixed 8-second waypoint timeout with real route-progress detection (waypoint approach + directional movement).
+  - Adds navmesh-safe waypoint lookahead with navmesh segment and engine trace validation.
+  - Adds deterministic left/right side avoidance probes and proactive wall avoidance for close blocked waypoints.
+  - Snaps opening lane-spread targets to the navmesh.
+  - Starts traversal jumps only near jump nodes and while grounded.
+  - Adds per-map timestamp reset and blocked-target memory.
+- `bp_ort/src/bots/cmds/basic_combat.rs`, `hardpoint.rs`, `battery_yoinker.rs`
+  - Temporarily blacklists unreachable enemy, hardpoint and battery targets and chooses another map-reachable target.
+- Path-follow callers (`cmds/mod.rs`, `basic_combat.rs`, `hardpoint.rs`, `battery_yoinker.rs`, `slide_hopper.rs`)
+  - Pass the bot player through for trace/ground-aware movement.
+
+Previous AI fixes (FFA teams, nearest enemy, battery yoinker, lane spread, nav query retry, jump-buffer fixes) are retained.
+
 ## Changed files
 
 - `bp_ort/src/bots/mod.rs`
-  - FFA teams start at 7 instead of the invalid 3–6 range.
-  - Stores per-bot opening-spread state.
-  - Adds a navigation-query initialization retry timer.
+  - Per-bot navigation, progress, avoidance and target-memory state.
 - `bp_ort/src/bots/cmds/mod.rs`
-  - Retries navigation-query initialization and hull switching once per second.
-  - Recovers when the map navmesh was not ready when the bot connected.
+  - Navigation-query retry/hull switch and path-follow call updates.
 - `bp_ort/src/bots/cmds/basic_combat.rs`
-  - Selects the nearest enemy in the fallback target path.
+  - Nearest fallback target with reachability filter; unreachable hardpoints/batteries filtered.
 - `bp_ort/src/bots/cmds/battery_yoinker.rs`
-  - Selects the nearest enemy/friendly titan and removes the incorrect friendly fallback.
+  - Nearest enemy/friendly titan targeting and path-follow player argument.
+- `bp_ort/src/bots/cmds/hardpoint.rs`
+  - Hardpoint selection skips temporarily unreachable targets.
 - `bp_ort/src/bots/cmds_utils.rs`
-  - Adds opening lane spread to path targets.
-  - Guards against zero-origin path requests.
-  - Fixes nearest-player selection.
-  - Uses navigation jump tags and height checks instead of constant bunny-hopping.
-  - Clears and recalculates the path after 8 seconds without waypoint progress.
+  - Map-aware path following, progress-based stuck detection, trace avoidance, lane spread and jump handling.
 - `bp_ort/src/bots/cmds_exec.rs`
-  - Periodically logs navigation counters.
+  - Periodic navigation metric logging.
+- `bp_ort/src/bots/cmds/slide_hopper.rs`
+  - Updated path-follow call signature.
 - `bp_ort/src/navmesh/mod.rs`
   - Registers the navigation metrics module.
 - `bp_ort/src/navmesh/navigation.rs`
-  - Adds fallback extents for nearest-poly lookup.
-  - Splits no-start/no-end errors and records path success/failure/partial statuses.
-  - Uses the snapped navigation endpoint for path construction.
-  - Clears stale path and endpoint data when switching hulls or when a new path query fails.
-  - Passes the correct mutable jump-type buffer to `findPath` and enables jump links in `findStraightPath`.
-  - Keeps straight-path jump flags aligned with reversed path points and exposes `next_point_with_jump`.
-  - Keeps jump-type arrays at their allocated length and fixes one-poly path point order.
+  - Native path queries, reachability checks, lookahead peeking and fallback endpoint repair.
 - `bp_ort/src/navmesh/metrics.rs`
-  - Adds atomic navigation/follower counters and a 30-second `nav stats`/`nav follow` summary.
+  - Navigation/follower metrics and jump-type histogram.
 
 ## Build
 

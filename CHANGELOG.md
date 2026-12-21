@@ -1,5 +1,17 @@
 # Changelog
 
+## Offline Bot v1.2.0
+
+- Navigation follower now uses native navmesh paths with walkable-segment lookahead, engine trace validation and progress-based waypoint tracking.
+- Added real stuck detection: bots monitor waypoint approach and directional movement; stalled routes are cleared and recovered in about two seconds instead of waiting for the old eight-second timeout.
+- Added deterministic wall avoidance: left/right engine traces choose the clearer side, with proactive side-stepping only for close blocked waypoints.
+- Opening lane-spread targets are snapped to the navmesh before pathing, preventing lane offsets from aiming into walls.
+- Added target reachability memory: unreachable enemies, hardpoints and batteries are temporarily filtered from selection for four seconds.
+- Jump handling now starts traversal jumps only near the node and while grounded; jump-type statistics are logged for tuning.
+- Added navigation diagnostics for progress stalls, lookahead skips, avoidance starts, trace blocks, segment rejects, target blocks and jump types.
+- Map-time resets clear path cooldowns and blocked-target memory when a new map loads.
+- Tested on `mp_forwardbase_kodai` and `mp_eden` TDM runs with no plugin panic or navigation error.
+
 ## Offline Bot v1.1.0
 
 - Updated bundled `bp_ort.dll` to navigation core v4 (jump tags, stuck reset, safer path queries).
