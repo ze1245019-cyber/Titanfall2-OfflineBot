@@ -65,7 +65,7 @@ namespace TF2Launcher.Services
                         CreatedUtc = DateTime.UtcNow.ToString("O"),
                         Label = label ?? "",
                         GamePath = gamePath,
-                        LauncherVersion = "0.1.1"
+                        LauncherVersion = "0.2.0"
                     };
                     ZipArchiveEntry entry = zip.CreateEntry(ManifestEntry, CompressionLevel.Optimal);
                     using StreamWriter writer = new StreamWriter(entry.Open(), new UTF8Encoding(false));

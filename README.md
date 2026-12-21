@@ -4,7 +4,8 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 
 > 需要自备 Steam 版 Titanfall 2 `v2_0_11_0` 和 Northstar `v1.31.16`。本仓库不包含游戏本体、Northstar 本体或 EA App。请使用自己合法拥有的游戏。
 
-[下载最新完整包](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/latest)
+- [下载 TF2 Launcher v0.2.0](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/launcher-v0.2.0)（推荐；支持一键安装离线 Bot 和检测更新）
+- [下载离线 Bot v1.1.0 完整包](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/offline-v1.1.0)
 
 ## 功能
 
@@ -24,8 +25,8 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 
 ## 安装
 
-1. 安装 Steam 版 Titanfall 2 `v2_0_11_0` 和 Northstar `v1.31.16`。
-2. 从 [Releases](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/latest) 下载完整压缩包。
+1. 安装 Steam 版 Titanfall 2 `v2_0_11_0`。也可以打开 TF2 Launcher v0.2.0 的“更新”页面，点击“一键安装 / 更新离线 Bot”，启动器会在缺少 Northstar 时自动下载 Northstar v1.31.16。
+2. 手动安装时，从 [Releases](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases) 下载离线 Bot v1.1.0 完整压缩包，并安装 Northstar `v1.31.16`。
 3. 解压后把以下内容复制到游戏根目录（和 `Titanfall2.exe` 同一级）：
    - `TF2BOT_Offline` 文件夹
    - 根目录的 `.bat` 文件和 `使用教程.md`
@@ -38,20 +39,23 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 
 仓库包含一个新的 Windows 桌面启动器源码，位于 [`launcher/TF2Launcher`](launcher/TF2Launcher/)。它使用 WPF 和 .NET 8 构建，界面采用深色主题，并与现有 `TF2BOT_Offline` 脚本集成。
 
-[下载 TF2 Launcher v0.1.1](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/launcher-v0.1.1)
+[下载 TF2 Launcher v0.2.0](https://github.com/ze1245019-cyber/Titanfall2-OfflineBot/releases/tag/launcher-v0.2.0)
 
-当前版本 v0.1.1 包含：
+当前版本 v0.2.0 包含：
 
 - 游戏、Northstar、Bot 插件、离线补丁与备份状态检测
 - 一键启动离线 Bot TDM 6v6、手动选图模式和正版模式
+- 离线 Bot 页面增加“离线模式”开关：只应用离线补丁/模组或恢复正版文件，不启动游戏
+- 新增“更新”页面：自动检测启动器更新，支持直接下载并重启更新
+- 新增离线 Bot 一键安装/修复：自动下载最新离线 Bot 包，缺失 Northstar 时自动安装 v1.31.16
 - 恢复正版文件但不启动游戏
 - Northstar 公共服务器列表浏览、搜索和复制服务器信息
-- 已安装模组的查看、启用、禁用和 ZIP 导入
+- 已安装模组的查看、启用、禁用和 ZIP 导入，模组列表显示作者
 - 离线模组与插件备份、恢复
 - 最新 Northstar 日志查看
 - 游戏目录设置和橙色/青色/紫色主题
 
-服务器页当前提供列表浏览；在线连接入口将在后续版本接入。启动器使用 `TF2BOT_Offline\tools\Switch-TF2Mode.ps1` 和 `Start-OfflineBots.ps1`，因此需要先安装离线 Bot 包。
+服务器页当前提供列表浏览；在线连接入口将在后续版本接入。启动器会调用 `TF2BOT_Offline\tools\Switch-TF2Mode.ps1` 和 `Start-OfflineBots.ps1`，首次使用时可直接在“更新”页面一键安装离线 Bot 组件。
 
 构建启动器：
 

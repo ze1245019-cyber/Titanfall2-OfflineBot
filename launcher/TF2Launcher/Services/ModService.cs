@@ -24,6 +24,18 @@ namespace TF2Launcher.Services
             PropertyNameCaseInsensitive = true
         };
 
+        private static readonly Dictionary<string, string> KnownAuthors =
+            new(StringComparer.OrdinalIgnoreCase)
+            {
+                ["Northstar.Client"] = "Northstar 团队",
+                ["Northstar.Custom"] = "Northstar 团队",
+                ["Northstar.CustomServers"] = "Northstar 团队",
+                ["TF2BOT.OfflineDelayedBots"] = "Titanfall2-OfflineBot",
+                ["TF2BOT.OfflineLobbyBots"] = "Titanfall2-OfflineBot",
+                ["TF2BOT.OfflineIntroBots"] = "Titanfall2-OfflineBot",
+                ["大明皇帝猪元璋"] = "大明皇帝猪元璋"
+            };
+
         public List<ModItem> GetMods(string gamePath)
         {
             var result = new List<ModItem>();
@@ -168,8 +180,31 @@ namespace TF2Launcher.Services
                     mod.Description = "目录中没有 mod.json，Northstar 通常不会加载它。";
                 }
 
+                if (string.IsNullOrWhiteSpace(mod.Author))
+                {
+                    mod.Author = ResolveKnownAuthor(mod.Name, folder);
+                }
+
                 result.Add(mod);
             }
+        }
+
+        private static string ResolveKnownAuthor(string name, string folder)
+        {
+            if (KnownAuthors.TryGetValue(name, out string? author))
+            {
+                return author;
+            }
+            if (KnownAuthors.TryGetValue(folder, out author))
+            {
+                return author;
+            }
+            if (name.Contains("大明皇帝猪元璋", StringComparison.OrdinalIgnoreCase)
+                || folder.Contains("大明皇帝猪元璋", StringComparison.OrdinalIgnoreCase))
+            {
+                return "大明皇帝猪元璋";
+            }
+            return "";
         }
 
         private static string SafeFolderName(string name, string fallback)

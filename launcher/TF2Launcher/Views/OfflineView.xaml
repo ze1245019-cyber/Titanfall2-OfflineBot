@@ -23,6 +23,19 @@
 
                 <Border Grid.Column="0" Style="{StaticResource CardStyle}">
                     <StackPanel>
+                        <Border Style="{StaticResource InnerCardStyle}" Margin="0,0,0,20" Padding="15,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="离线模式" FontSize="14" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="OfflineSwitchHint" Text="开启后只应用离线补丁和模组，不启动游戏；关闭则恢复正版文件。" Style="{StaticResource BodyStyle}" FontSize="12" Margin="0,4,12,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="OfflineModeToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="OfflineModeToggle_Changed" Unchecked="OfflineModeToggle_Changed" />
+                            </Grid>
+                        </Border>
                         <TextBlock Text="启动模式" Style="{StaticResource SectionTitleStyle}" />
                         <TextBlock Text="离线 Bot 模式不会启动真实的 EA App，直接进入带 Bot 的本地对局。" Style="{StaticResource BodyStyle}" Margin="0,8,0,20" />
 

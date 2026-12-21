@@ -1,7 +1,8 @@
 ﻿param(
     [ValidateSet('GUI', 'Status', 'Official', 'Offline', 'Manual')]
     [string]$Mode = 'GUI',
-    [switch]$NoLaunch
+    [switch]$NoLaunch,
+    [switch]$NoPause
 )
 
 $ErrorActionPreference = 'Stop'
@@ -152,6 +153,9 @@ function Invoke-OfflineMode([bool]$Manual) {
     $params = @{}
     if ($Manual) {
         $params['ManualLobby'] = $true
+    }
+    if ($NoLaunch) {
+        $params['NoLaunch'] = $true
     }
     & $StartScript @params
 }

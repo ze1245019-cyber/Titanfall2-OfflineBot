@@ -2,7 +2,8 @@
     [string]$Map = 'mp_forwardbase_kodai',
     [switch]$SkipPatch,
     [switch]$NoCleanupWatcher,
-    [switch]$ManualLobby
+    [switch]$ManualLobby,
+    [switch]$NoLaunch
 )
 
 $ErrorActionPreference = 'Stop'
@@ -65,9 +66,7 @@ function Write-Info([string]$Message) {
 
 function Find-Python {
     $candidates = @()
-    if ($env:USERPROFILE) {
-        $candidates += (Join-Path $env:USERPROFILE '.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe')
-    }
+    $candidates += (Join-Path $PkgDir 'python\python.exe')
     $cmd = Get-Command python.exe -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($cmd) { $candidates += $cmd.Source }
     $cmd = Get-Command py.exe -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -162,13 +161,7 @@ function Replace-HostnameLine([string]$Path) {
 }
 
 function Get-LocalUid {
-    $logs = Get-ChildItem -LiteralPath (Join-Path $GameDir 'R2Northstar\logs') -Filter 'nslog*.txt' -File -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTime -Descending | Select-Object -First 20
-    foreach ($log in $logs) {
-        $hit = Select-String -LiteralPath $log.FullName -Pattern '---UID:([1-9][0-9]+)' -ErrorAction SilentlyContinue | Select-Object -Last 1
-        if ($hit) { return $hit.Matches[0].Groups[1].Value }
-    }
-    return '1024358061474'
+    return '1000000000001'
 }
 
 function Start-LocalService([string]$ScriptPath, [string]$Name, [int]$Port) {
@@ -299,9 +292,14 @@ bot_manager_min 2
     if (-not $ManualLobby) {
         $matchArgs = " +map $Map +setplaylist tdm"
     }
-    $argsText = "-multiple -enablechathooks +ns_has_agreed_to_send_token 2 +grant_admin $uid,1004329002322 +ns_auth_allow_insecure 1 +ns_masterserver_hostname http://127.0.0.1:8765 +name mocx330" + $matchArgs
+    $argsText = "-multiple -enablechathooks +ns_has_agreed_to_send_token 2 +grant_admin $uid,1000000000002 +ns_auth_allow_insecure 1 +ns_masterserver_hostname http://127.0.0.1:8765 +name OfflinePlayer" + $matchArgs
     [System.IO.File]::WriteAllText((Join-Path $GameDir 'ns_startup_args.txt'), $argsText, $Utf8NoBom)
     Write-Info "Startup args: $argsText"
+
+    if ($NoLaunch) {
+        Write-Info 'Offline patch files prepared. Skipping game and local service startup.'
+        exit 0
+    }
 
     Write-Info 'Starting local LSX server on 3216...'
     $script:LsxProc = Start-LocalService (Join-Path $PkgDir 'lsx_server.py') 'lsx_server' 3216

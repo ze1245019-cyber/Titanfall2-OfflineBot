@@ -22,11 +22,11 @@ namespace TF2Launcher.Views
             AccentStatusText.Text = "当前主题：" + AccentName(_context.Settings.Accent);
             try
             {
-                VersionText.Text = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.1.1";
+                VersionText.Text = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.2.0";
             }
             catch
             {
-                VersionText.Text = "0.1.1";
+                VersionText.Text = "0.2.0";
             }
         }
 

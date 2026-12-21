@@ -18,6 +18,8 @@ namespace TF2Launcher.Services
         public ModService Mods { get; } = new();
         public BackupService Backups { get; } = new();
         public ServerBrowserService Servers { get; } = new();
+        public GitHubReleaseService Releases { get; } = new();
+        public SetupService Setup { get; }
         public GameStatus Status { get; private set; } = new();
 
         public event EventHandler? StatusChanged;
@@ -28,6 +30,7 @@ namespace TF2Launcher.Services
         {
             LauncherPaths.Ensure();
             Settings = SettingsService.Load();
+            Setup = new SetupService(Game, Releases);
 
             if (string.IsNullOrWhiteSpace(Settings.GamePath))
             {

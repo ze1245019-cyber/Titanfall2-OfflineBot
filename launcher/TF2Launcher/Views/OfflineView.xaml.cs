@@ -11,6 +11,7 @@ namespace TF2Launcher.Views
     {
         private readonly LauncherContext _context = LauncherContext.Current;
         private bool _busy;
+        private bool _updatingModeToggle;
 
         public OfflineView()
         {
@@ -40,6 +41,60 @@ namespace TF2Launcher.Views
             VersionValueText.Text = status.GameFound ? status.GameVersion : "未检测";
             ModsValueText.Text = status.OfflineMods.ToString();
             BackupsValueText.Text = status.HasBackups ? "完整" : "缺失";
+
+            _updatingModeToggle = true;
+            OfflineModeToggle.IsChecked = status.ModeState == "Offline";
+            _updatingModeToggle = false;
+            OfflineModeToggle.IsEnabled = !_busy && status.GameFound && !status.GameRunning;
+
+            if (!status.GameFound)
+            {
+                OfflineSwitchHint.Text = "请先在设置中选择游戏目录。";
+            }
+            else if (status.GameRunning)
+            {
+                OfflineSwitchHint.Text = "请先退出游戏，再切换模式。";
+            }
+            else if (status.ModeState == "Offline")
+            {
+                OfflineSwitchHint.Text = "当前离线模式已开启（只切换文件，不启动游戏）。";
+            }
+            else if (status.ModeState == "Official")
+            {
+                OfflineSwitchHint.Text = "当前为正版模式；开启开关会应用离线补丁和模组。";
+            }
+            else
+            {
+                OfflineSwitchHint.Text = "开启后只应用离线补丁和模组，不启动游戏；关闭则恢复正版文件。";
+            }
+        }
+
+        private async void OfflineModeToggle_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_updatingModeToggle)
+            {
+                return;
+            }
+            if (_busy)
+            {
+                UpdateStatus(_context.Status);
+                return;
+            }
+            if (!_context.Status.GameFound)
+            {
+                MessageBox.Show("没有找到 Titanfall 2，请先在设置中选择游戏目录。", "TF2 Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
+                UpdateStatus(_context.Status);
+                return;
+            }
+            if (_context.Status.GameRunning)
+            {
+                MessageBox.Show("请先退出正在运行的游戏，再切换模式。", "TF2 Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
+                UpdateStatus(_context.Status);
+                return;
+            }
+
+            bool enableOffline = OfflineModeToggle.IsChecked == true;
+            await RunModeAsync(enableOffline ? "Offline" : "Official", true);
         }
 
         private void Refresh_Click(object sender, RoutedEventArgs e)
@@ -114,6 +169,7 @@ namespace TF2Launcher.Views
             ManualButton.IsEnabled = enabled;
             OfficialButton.IsEnabled = enabled;
             SwitchOfficialOnlyButton.IsEnabled = enabled;
+            OfflineModeToggle.IsEnabled = enabled && _context.Status.GameFound && !_context.Status.GameRunning;
         }
     }
 }

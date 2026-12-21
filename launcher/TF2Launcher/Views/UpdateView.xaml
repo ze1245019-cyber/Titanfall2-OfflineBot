@@ -1,0 +1,79 @@
+<UserControl x:Class="TF2Launcher.Views.UpdateView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="安装与更新" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="检测启动器更新，并一键安装或更新离线 Bot 组件" Style="{StaticResource PageSubtitleStyle}" />
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource SmallGhostButtonStyle}" Click="OpenReleases_Click" VerticalAlignment="Center" Content="打开 Releases" />
+            </Grid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="启动器更新" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock x:Name="LauncherVersionText" Text="当前版本：检测中" Foreground="{StaticResource MutedBrush}" Margin="0,9,0,0" FontSize="12" />
+                        <TextBlock x:Name="LauncherUpdateStatusText" Text="正在检查更新..." Style="{StaticResource BodyStyle}" Margin="0,3,0,0" />
+                        <Border Style="{StaticResource InnerCardStyle}" Margin="0,14,0,12" Padding="13" MinHeight="120">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <TextBlock x:Name="LauncherNotesText" Text="更新内容将在这里显示。" Style="{StaticResource BodyStyle}" FontSize="12" />
+                            </ScrollViewer>
+                        </Border>
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="CheckLauncherButton" Style="{StaticResource SecondaryButtonStyle}" Content="检查更新" Click="CheckLauncher_Click" />
+                            <Button x:Name="ApplyLauncherButton" Style="{StaticResource PrimaryButtonStyle}" Content="下载并更新" Click="ApplyLauncher_Click" Margin="8,0,0,0" IsEnabled="False" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="16,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="离线 Bot 一键安装" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Style="{StaticResource BodyStyle}" Margin="0,9,0,0" FontSize="12" Text="自动下载并安装 Northstar v1.31.16（游戏目录缺少时）和最新离线 Bot 包，最后应用离线补丁，不启动游戏。" />
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="86" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="游戏目录" Foreground="{StaticResource DimBrush}" Margin="0,0,0,7" />
+                            <TextBlock x:Name="GameInstallStatusText" Grid.Column="1" Text="检测中" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,7" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Row="1" Text="Northstar" Foreground="{StaticResource DimBrush}" Margin="0,0,0,7" />
+                            <TextBlock x:Name="NorthstarInstallStatusText" Grid.Row="1" Grid.Column="1" Text="检测中" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,7" />
+                            <TextBlock Grid.Row="2" Text="离线 Bot" Foreground="{StaticResource DimBrush}" Margin="0,0,0,7" />
+                            <TextBlock x:Name="OfflineInstallStatusText" Grid.Row="2" Grid.Column="1" Text="检测中" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,7" />
+                            <TextBlock Grid.Row="3" Text="最新发布" Foreground="{StaticResource DimBrush}" />
+                            <TextBlock x:Name="OfflineReleaseText" Grid.Row="3" Grid.Column="1" Text="检测中" Foreground="{StaticResource MutedBrush}" />
+                        </Grid>
+                        <Button x:Name="InstallOfflineButton" Style="{StaticResource PrimaryButtonStyle}" Content="一键安装 / 更新离线 Bot" Click="InstallOffline_Click" HorizontalAlignment="Left" Margin="0,18,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="操作状态" Style="{StaticResource SectionTitleStyle}" />
+                    <ProgressBar x:Name="BusyProgress" IsIndeterminate="True" Height="4" Margin="0,14,0,10" Foreground="{DynamicResource AccentBrush}" Background="#1B2638" BorderThickness="0" Visibility="Collapsed" />
+                    <TextBlock x:Name="OperationStatusText" Style="{StaticResource BodyStyle}" Text="打开本页面时会自动检查启动器更新，并确认最新离线 Bot 包。" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

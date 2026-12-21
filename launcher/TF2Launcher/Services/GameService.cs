@@ -84,7 +84,24 @@ namespace TF2Launcher.Services
                 }
             }
 
-            candidates.Add(@"D:\STEAM\steamapps\common\Titanfall2");
+            try
+            {
+                foreach (DriveInfo drive in DriveInfo.GetDrives())
+                {
+                    if (!drive.IsReady)
+                    {
+                        continue;
+                    }
+                    string root = drive.RootDirectory.FullName;
+                    candidates.Add(Path.Combine(root, "steamapps", "common", "Titanfall2"));
+                    candidates.Add(Path.Combine(root, "SteamLibrary", "steamapps", "common", "Titanfall2"));
+                    candidates.Add(Path.Combine(root, "Games", "SteamLibrary", "steamapps", "common", "Titanfall2"));
+                }
+            }
+            catch
+            {
+                // Drive discovery is best-effort.
+            }
 
             return candidates
                 .Select(path => path.Replace('/', '\\'))
@@ -462,7 +479,7 @@ namespace TF2Launcher.Services
             }
         }
 
-        private static bool IsGameRunning()
+        public static bool IsGameRunning()
         {
             try
             {

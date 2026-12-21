@@ -27,12 +27,14 @@ namespace TF2Launcher
                 ["mods"] = new ModsView(),
                 ["backups"] = new BackupsView(),
                 ["logs"] = new LogsView(),
-                ["settings"] = new SettingsView()
+                ["settings"] = new SettingsView(),
+                ["update"] = new UpdateView()
             };
 
             LauncherContext.Current.StatusChanged += Context_StatusChanged;
             StateChanged += MainWindow_StateChanged;
-            ShowPage("home");
+            Loaded += MainWindow_Loaded;
+            HomeRadio.IsChecked = true;
         }
 
         public void Navigate(string key)
@@ -136,6 +138,23 @@ namespace TF2Launcher
         private void MainWindow_StateChanged(object? sender, EventArgs e)
         {
             MaxButton.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
+        }
+
+        private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var update = await LauncherContext.Current.Releases.GetLauncherUpdateInfoAsync();
+                if (update.UpdateAvailable)
+                {
+                    UpdateNavLabel.Text = "更新  ●";
+                    UpdateNavLabel.Foreground = (Brush)FindResource("AccentBrush");
+                }
+            }
+            catch
+            {
+                // Automatic update checks are silent when offline.
+            }
         }
 
         private void MinButton_Click(object sender, RoutedEventArgs e)

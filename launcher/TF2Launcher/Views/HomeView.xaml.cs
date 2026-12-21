@@ -141,6 +141,11 @@ namespace TF2Launcher.Views
             (Window.GetWindow(this) as MainWindow)?.Navigate("backups");
         }
 
+        private void OpenUpdate_Click(object sender, RoutedEventArgs e)
+        {
+            (Window.GetWindow(this) as MainWindow)?.Navigate("update");
+        }
+
         private void OpenGameFolder_Click(object sender, RoutedEventArgs e)
         {
             if (!_context.Status.GameFound)

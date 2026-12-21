@@ -72,46 +72,52 @@
                     </StackPanel>
 
                     <StackPanel Grid.Row="1">
-                        <RadioButton x:Name="HomeRadio" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="home" Click="Nav_Click" IsChecked="True">
+                        <RadioButton x:Name="HomeRadio" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="home" Checked="Nav_Click">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource MutedBrush}" Width="28" VerticalAlignment="Center" />
                                 <TextBlock Text="首页" FontSize="13" VerticalAlignment="Center" />
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="offline" Click="Nav_Click">
+                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="offline" Checked="Nav_Click">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="{StaticResource MutedBrush}" Width="28" VerticalAlignment="Center" />
                                 <TextBlock Text="离线 Bot" FontSize="13" VerticalAlignment="Center" />
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="servers" Click="Nav_Click">
+                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="servers" Checked="Nav_Click">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource MutedBrush}" Width="28" VerticalAlignment="Center" />
                                 <TextBlock Text="服务器" FontSize="13" VerticalAlignment="Center" />
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="mods" Click="Nav_Click">
+                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="mods" Checked="Nav_Click">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource MutedBrush}" Width="28" VerticalAlignment="Center" />
                                 <TextBlock Text="模组" FontSize="13" VerticalAlignment="Center" />
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="backups" Click="Nav_Click">
+                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="backups" Checked="Nav_Click">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource MutedBrush}" Width="28" VerticalAlignment="Center" />
                                 <TextBlock Text="备份" FontSize="13" VerticalAlignment="Center" />
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="logs" Click="Nav_Click">
+                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="logs" Checked="Nav_Click">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE756;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="{StaticResource MutedBrush}" Width="28" VerticalAlignment="Center" />
                                 <TextBlock Text="日志" FontSize="13" VerticalAlignment="Center" />
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="settings" Click="Nav_Click">
+                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="settings" Checked="Nav_Click">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource MutedBrush}" Width="28" VerticalAlignment="Center" />
                                 <TextBlock Text="设置" FontSize="13" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="update" Checked="Nav_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource MutedBrush}" Width="28" VerticalAlignment="Center" />
+                                <TextBlock x:Name="UpdateNavLabel" Text="更新" FontSize="13" VerticalAlignment="Center" />
                             </StackPanel>
                         </RadioButton>
                     </StackPanel>
@@ -121,7 +127,7 @@
                             <TextBlock Text="TITANFALL 2" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="Bold" />
                             <TextBlock Text="OFFLINE BOT EDITION" FontSize="9" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,10" />
                             <Border Height="1" Background="{StaticResource BorderSoftBrush}" Margin="0,0,0,10" />
-                            <TextBlock Text="TF2 Launcher · v0.1.1" FontSize="10" Foreground="{StaticResource DimBrush}" />
+                            <TextBlock Text="TF2 Launcher · v0.2.0" FontSize="10" Foreground="{StaticResource DimBrush}" />
                         </StackPanel>
                     </Border>
                 </Grid>

@@ -97,6 +97,7 @@
                             <Button Content="服务器列表" Style="{StaticResource SmallButtonStyle}" Click="OpenServers_Click" Margin="0,0,8,8" />
                             <Button Content="模组管理" Style="{StaticResource SmallButtonStyle}" Click="OpenMods_Click" Margin="0,0,8,8" />
                             <Button Content="备份与恢复" Style="{StaticResource SmallButtonStyle}" Click="OpenBackups_Click" Margin="0,0,8,8" />
+                            <Button Content="安装 / 更新" Style="{StaticResource SmallButtonStyle}" Click="OpenUpdate_Click" Margin="0,0,8,8" />
                         </WrapPanel>
                         <TextBlock Text="常用目录" FontSize="11" Foreground="{StaticResource DimBrush}" Margin="0,6,0,8" />
                         <StackPanel Orientation="Horizontal">

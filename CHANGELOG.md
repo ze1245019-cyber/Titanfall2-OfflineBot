@@ -1,6 +1,24 @@
 # Changelog
 
-## Unreleased - TF2 Launcher v0.1.1
+## Offline Bot v1.1.0
+
+- Updated bundled `bp_ort.dll` to navigation core v4 (jump tags, stuck reset, safer path queries).
+- Added `-NoPause` and `-NoLaunch` support to the offline startup and mode-switch scripts.
+- Added sanitized generic UID/player settings and freshened the complete release package.
+- Added an offline package release used by TF2 Launcher one-click install/update.
+
+## TF2 Launcher v0.2.0
+
+- Added an “Offline Mode” switch to the Offline Bot page that applies offline patches/mods or restores official files without launching the game.
+- Added `-NoLaunch` support to `Start-OfflineBots.ps1` and the offline path of `Switch-TF2Mode.ps1`.
+- Added an “Updates” page with launcher update detection, release notes, download and self-replacement/restart.
+- Added silent startup update check with a notification mark on the Updates navigation item.
+- Added one-click offline Bot installation/repair, including Northstar v1.31.16 when it is missing.
+- Released Offline Bot v1.1.0 with the latest navigation plugin and launcher-compatible scripts.
+- Mod list now shows authors for known Northstar/offline mods and supports the user mod named 大明皇帝猪元璋.
+- Added GitHub release service, update download verification and writable data-directory fallback.
+
+## TF2 Launcher v0.1.1
 
 - Fixed the backup list read-only `Run.Text` bindings (`DateText` and `SizeText`) that could cause repeated WPF binding error dialogs.
 - Made settings writes fail-safe so a locked or read-only settings file does not prevent startup.
