@@ -6,6 +6,11 @@
 )
 
 $ErrorActionPreference = 'Stop'
+
+if ($env:TF2_LAUNCHER -eq '1') {
+    try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false) } catch {}
+}
+
 $PkgDir = $PSScriptRoot
 $GameDir = Split-Path -Parent $PkgDir
 $ToolsDir = Join-Path $PkgDir 'tools'
@@ -60,7 +65,9 @@ function Write-Info([string]$Message) {
 
 function Find-Python {
     $candidates = @()
-    $candidates += (Join-Path $PkgDir 'python\python.exe')
+    if ($env:USERPROFILE) {
+        $candidates += (Join-Path $env:USERPROFILE '.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe')
+    }
     $cmd = Get-Command python.exe -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($cmd) { $candidates += $cmd.Source }
     $cmd = Get-Command py.exe -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -155,7 +162,13 @@ function Replace-HostnameLine([string]$Path) {
 }
 
 function Get-LocalUid {
-    return '1000000000001'
+    $logs = Get-ChildItem -LiteralPath (Join-Path $GameDir 'R2Northstar\logs') -Filter 'nslog*.txt' -File -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 20
+    foreach ($log in $logs) {
+        $hit = Select-String -LiteralPath $log.FullName -Pattern '---UID:([1-9][0-9]+)' -ErrorAction SilentlyContinue | Select-Object -Last 1
+        if ($hit) { return $hit.Matches[0].Groups[1].Value }
+    }
+    return '1024358061474'
 }
 
 function Start-LocalService([string]$ScriptPath, [string]$Name, [int]$Port) {
@@ -286,7 +299,7 @@ bot_manager_min 2
     if (-not $ManualLobby) {
         $matchArgs = " +map $Map +setplaylist tdm"
     }
-    $argsText = "-multiple -enablechathooks +ns_has_agreed_to_send_token 2 +grant_admin $uid,1000000000002 +ns_auth_allow_insecure 1 +ns_masterserver_hostname http://127.0.0.1:8765 +name OfflinePlayer" + $matchArgs
+    $argsText = "-multiple -enablechathooks +ns_has_agreed_to_send_token 2 +grant_admin $uid,1004329002322 +ns_auth_allow_insecure 1 +ns_masterserver_hostname http://127.0.0.1:8765 +name mocx330" + $matchArgs
     [System.IO.File]::WriteAllText((Join-Path $GameDir 'ns_startup_args.txt'), $argsText, $Utf8NoBom)
     Write-Info "Startup args: $argsText"
 

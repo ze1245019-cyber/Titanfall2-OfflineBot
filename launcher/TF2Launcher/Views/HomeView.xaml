@@ -1,0 +1,139 @@
+<UserControl x:Class="TF2Launcher.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="首页" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="你的 Titanfall 2 控制中心" Style="{StaticResource PageSubtitleStyle}" />
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource SmallGhostButtonStyle}" Click="Refresh_Click" VerticalAlignment="Center" Content="刷新状态" />
+            </Grid>
+
+            <!-- Hero -->
+            <Border Style="{StaticResource CardStyle}" Padding="0" Height="242" ClipToBounds="True" Background="{StaticResource HeroGradientBrush}">
+                <Grid>
+                    <Grid Grid.Column="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="300" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="30,27,10,24">
+                            <Border Style="{StaticResource PillBorderStyle}" HorizontalAlignment="Left" Padding="10,4" Background="#223A2C00" BorderBrush="#55FF7A18">
+                                <TextBlock Text="TITANFALL 2  ·  OFFLINE BOT" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                            </Border>
+                            <TextBlock Text="随时进入战场。" FontSize="34" FontWeight="Bold" Margin="0,15,0,0" Foreground="{StaticResource TextBrush}" />
+                            <TextBlock Text="在离线 Bot 模式和正版模式间一键切换，管理服务器、模组与备份。" FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0" />
+                            <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                                <Button x:Name="HeroLaunchButton" Content="启动离线 Bot" Style="{StaticResource PrimaryButtonStyle}" Click="LaunchOffline_Click" />
+                                <Button x:Name="HeroManualButton" Content="手动选图" Style="{StaticResource SecondaryButtonStyle}" Click="LaunchManual_Click" Margin="10,0,0,0" />
+                                <Button x:Name="HeroOfficialButton" Content="启动正版" Style="{StaticResource GhostButtonStyle}" Click="LaunchOfficial_Click" Margin="6,0,0,0" />
+                            </StackPanel>
+                            <TextBlock x:Name="HeroStatusText" Text="" FontSize="11" Foreground="{StaticResource DimBrush}" Margin="0,13,0,0" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Grid Grid.Column="1" ClipToBounds="True">
+                            <Ellipse Width="280" Height="280" Fill="#18FF7A18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Ellipse Width="190" Height="190" Stroke="#28FFFFFF" StrokeThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Ellipse Width="110" Height="110" Fill="#22FF7A18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock Text="2" FontFamily="{StaticResource DisplayFont}" FontSize="230" FontWeight="Black" Foreground="#26FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-12,0,0" />
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,30,26" Style="{StaticResource PillBorderStyle}" Background="#AA0B0F17">
+                                <TextBlock Text="TITANFALL 2" FontFamily="{StaticResource DisplayFont}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextBrush}" />
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Stats -->
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="18,15">
+                    <StackPanel>
+                        <TextBlock Text="当前模式" Style="{StaticResource StatLabelStyle}" />
+                        <TextBlock x:Name="ModeValueText" Text="检测中" Style="{StaticResource StatValueStyle}" Foreground="{DynamicResource AccentBrush}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="18,15" Margin="12,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="NORTHSTAR" Style="{StaticResource StatLabelStyle}" />
+                        <TextBlock x:Name="NorthstarValueText" Text="检测中" Style="{StaticResource StatValueStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="18,15" Margin="12,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="BOT 插件" Style="{StaticResource StatLabelStyle}" />
+                        <TextBlock x:Name="PluginValueText" Text="检测中" Style="{StaticResource StatValueStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource CardStyle}" Padding="18,15" Margin="12,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="离线补丁" Style="{StaticResource StatLabelStyle}" />
+                        <TextBlock x:Name="PatchValueText" Text="检测中" Style="{StaticResource StatValueStyle}" Foreground="{StaticResource SuccessBrush}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Quick actions and info -->
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.05*" />
+                    <ColumnDefinition Width="1.35*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="快速操作" Style="{StaticResource SectionTitleStyle}" />
+                        <WrapPanel Margin="0,15,0,0">
+                            <Button Content="离线 Bot 中心" Style="{StaticResource SmallButtonStyle}" Click="OpenOffline_Click" Margin="0,0,8,8" />
+                            <Button Content="服务器列表" Style="{StaticResource SmallButtonStyle}" Click="OpenServers_Click" Margin="0,0,8,8" />
+                            <Button Content="模组管理" Style="{StaticResource SmallButtonStyle}" Click="OpenMods_Click" Margin="0,0,8,8" />
+                            <Button Content="备份与恢复" Style="{StaticResource SmallButtonStyle}" Click="OpenBackups_Click" Margin="0,0,8,8" />
+                        </WrapPanel>
+                        <TextBlock Text="常用目录" FontSize="11" Foreground="{StaticResource DimBrush}" Margin="0,6,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="打开游戏目录" Style="{StaticResource SmallGhostButtonStyle}" Click="OpenGameFolder_Click" />
+                            <Button Content="打开日志目录" Style="{StaticResource SmallGhostButtonStyle}" Click="OpenLogFolder_Click" Margin="4,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="16,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="游戏信息" Style="{StaticResource SectionTitleStyle}" />
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="92" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="游戏目录" Foreground="{StaticResource DimBrush}" Margin="0,0,0,7" />
+                            <TextBlock x:Name="GameInfoPathText" Grid.Row="0" Grid.Column="1" Text="未检测" TextTrimming="CharacterEllipsis" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,7" />
+                            <TextBlock Grid.Row="1" Text="游戏版本" Foreground="{StaticResource DimBrush}" Margin="0,0,0,7" />
+                            <TextBlock x:Name="GameInfoVersionText" Grid.Row="1" Grid.Column="1" Text="未检测" Margin="0,0,0,7" />
+                            <TextBlock Grid.Row="2" Text="当前模式" Foreground="{StaticResource DimBrush}" Margin="0,0,0,7" />
+                            <TextBlock x:Name="GameInfoModeText" Grid.Row="2" Grid.Column="1" Text="未检测" Margin="0,0,0,7" />
+                            <TextBlock Grid.Row="3" Text="离线模组" Foreground="{StaticResource DimBrush}" Margin="0,0,0,7" />
+                            <TextBlock x:Name="GameInfoOfflineModsText" Grid.Row="3" Grid.Column="1" Text="未检测" Margin="0,0,0,7" />
+                            <TextBlock Grid.Row="4" Text="原始备份" Foreground="{StaticResource DimBrush}" />
+                            <TextBlock x:Name="GameInfoBackupsText" Grid.Row="4" Grid.Column="1" Text="未检测" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

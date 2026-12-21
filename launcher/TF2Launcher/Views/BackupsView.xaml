@@ -1,0 +1,76 @@
+<UserControl x:Class="TF2Launcher.Views.BackupsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="备份与恢复" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="保存模组、插件和配置，需要时一键恢复" Style="{StaticResource PageSubtitleStyle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="CreateButton" Style="{StaticResource PrimaryButtonStyle}" Content="创建备份" Click="Create_Click" />
+                <Button Style="{StaticResource SmallGhostButtonStyle}" Content="打开备份目录" Click="OpenFolder_Click" Margin="8,0,0,0" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,12">
+            <TextBlock x:Name="SummaryText" Text="加载中..." Foreground="{StaticResource MutedBrush}" FontSize="12" />
+            <TextBlock x:Name="StatusText" Text="" Foreground="{StaticResource DimBrush}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <Border Style="{StaticResource InnerCardStyle}" Margin="0,0,0,14" Padding="15">
+                    <TextBlock Style="{StaticResource BodyStyle}" FontSize="12" Text="备份包含 R2Northstar\mods、mods-disabled、R2Northstar\plugins 和 TF2BOT_Offline\plugins。恢复时会覆盖同名文件，建议在恢复前先创建一份当前状态备份。" />
+                </Border>
+                <TextBlock x:Name="EmptyText" Text="还没有备份。" Style="{StaticResource BodyStyle}" Visibility="Collapsed" Margin="0,8,0,0" />
+                <ItemsControl x:Name="BackupsList">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardStyle}" Padding="18,15" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="42" Height="42" CornerRadius="11" Background="#19263A" Margin="0,0,13,0">
+                                            <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="520" />
+                                            <TextBlock Margin="0,4,0,0" FontSize="11" Foreground="{StaticResource MutedBrush}">
+                                                <Run Text="{Binding DateText}" />
+                                                <Run Text="  ·  " Foreground="{StaticResource DimBrush}" />
+                                                <Run Text="{Binding SizeText}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource SmallButtonStyle}" Content="恢复" Click="Restore_Click" Tag="{Binding}" />
+                                        <Button Style="{StaticResource SmallDangerButtonStyle}" Content="删除" Click="Delete_Click" Tag="{Binding}" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -34,6 +34,32 @@ Titanfall 2 的离线 Bot 补丁与启动器，基于 Northstar 和 bp-ort：不
 
 更详细的中文步骤见 [使用教程.md](使用教程.md) 和 [TF2BOT_Offline/README.md](TF2BOT_Offline/README.md)。
 
+## TF2 Launcher 桌面启动器
+
+仓库包含一个新的 Windows 桌面启动器源码，位于 [`launcher/TF2Launcher`](launcher/TF2Launcher/)。它使用 WPF 和 .NET 8 构建，界面采用深色主题，并与现有 `TF2BOT_Offline` 脚本集成。
+
+当前版本 v0.1.0 包含：
+
+- 游戏、Northstar、Bot 插件、离线补丁与备份状态检测
+- 一键启动离线 Bot TDM 6v6、手动选图模式和正版模式
+- 恢复正版文件但不启动游戏
+- Northstar 公共服务器列表浏览、搜索和复制服务器信息
+- 已安装模组的查看、启用、禁用和 ZIP 导入
+- 离线模组与插件备份、恢复
+- 最新 Northstar 日志查看
+- 游戏目录设置和橙色/青色/紫色主题
+
+服务器页当前提供列表浏览；在线连接入口将在后续版本接入。启动器使用 `TF2BOT_Offline\tools\Switch-TF2Mode.ps1` 和 `Start-OfflineBots.ps1`，因此需要先安装离线 Bot 包。
+
+构建启动器：
+
+```powershell
+dotnet build launcher\TF2Launcher\TF2Launcher.csproj -c Release
+dotnet publish launcher\TF2Launcher\TF2Launcher.csproj -c Release -r win-x64 --self-contained true
+```
+
+发布版建议使用自包含文件夹并打包分发，具体说明见 [`launcher/README.md`](launcher/README.md)。
+
 ## 启动方式
 
 ### 正版 / 离线一键切换

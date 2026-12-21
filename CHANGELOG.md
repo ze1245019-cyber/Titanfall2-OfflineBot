@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased - TF2 Launcher v0.1.0
+
+- Added a WPF / .NET 8 desktop launcher in `launcher/TF2Launcher`.
+- Added game, Northstar, bp-ort plugin and offline-patch status detection.
+- Added offline Bot, manual lobby and official mode launch buttons.
+- Added official-file restore without launching.
+- Added Northstar public server list browsing, search and copy-info actions.
+- Added installed mod listing, enable/disable and ZIP import.
+- Added offline mod/plugin backup, restore and backup deletion.
+- Added latest Northstar log viewer.
+- Added game path settings and orange/cyan/violet accent themes.
+- Added `-NoPause` and UTF-8 output support to the mode/offline scripts for hidden launcher subprocesses.
+
 ## Unreleased - Navigation core v1
 
 - Added per-bot navigation-query initialization retry when the map navmesh is not ready.

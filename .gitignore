@@ -19,6 +19,11 @@ TF2BOT_Offline/backup/*.pdata
 *.log
 target/
 
+# Launcher build outputs
+launcher/**/bin/
+launcher/**/obj/
+launcher/dist/
+
 # OS/editor files
 .DS_Store
 Thumbs.db

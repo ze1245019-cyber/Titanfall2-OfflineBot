@@ -5,6 +5,11 @@
 )
 
 $ErrorActionPreference = 'Stop'
+
+if ($env:TF2_LAUNCHER -eq '1') {
+    try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false) } catch {}
+}
+
 $ToolsDir = $PSScriptRoot
 $PkgDir = Split-Path -Parent $ToolsDir
 $GameDir = Split-Path -Parent $PkgDir
@@ -175,7 +180,7 @@ if ($Mode -in @('Official', 'Offline', 'Manual')) {
         exit 0
     } catch {
         Write-Host ('[错误] ' + $_.Exception.Message) -ForegroundColor Red
-        Read-Host '按 Enter 关闭'
+        if (-not $NoPause) { Read-Host '按 Enter 关闭' }
         exit 1
     }
 }
