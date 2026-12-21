@@ -11,6 +11,26 @@ Apply from the root of an upstream bp-ort checkout:
 git apply ..\Titanfall2-OfflineBot\bp-ort-patches\bp-ort-ai-improvements.patch
 ```
 
+## Offline Bot v1.3.0 P0 / Titan AI update
+
+- `bp_ort/src/navmesh/metrics.rs`
+  - Adds per-bot `log_nav_event` helper and `bot_nav_debug` level support.
+  - Keeps all navigation counters and adds event logging.
+- `bp_ort/src/bots/mod.rs`
+  - Registers `bot_nav_debug` with `TF2BOT_NAV_DEBUG` environment default.
+  - Adds per-bot dodge and jump-log timing fields.
+- `bp_ort/src/bots/cmds_utils.rs`
+  - Logs stuck, repath, avoid side, target blacklist, path failure, lookahead, jump type and map reset events with bot position/target/node counts.
+  - Prevents repeated jump-node pops from resetting route progress (fixes jump-node log/repath loops).
+  - Prefers visible enemy Titans for Titan bots and keeps a jump-log rate limit.
+- `bp_ort/src/bots/cmds/basic_combat.rs`
+  - Adds class-specific Titan engagement ranges and range-hold/backpedal movement.
+  - Titan target priority, timed dodge instead of per-4-frame spam, corrected horizontal distances and melee ranges.
+- `bp_ort/src/bots/cmds/mod.rs`, `cmds/basic_combat.rs`
+  - Fixes `dx² * dy²` squared-distance bugs.
+
+Random Pilot loadouts and lobby slot shuffling are implemented in the Squirrel mods (`TF2BOT.OfflineDelayedBots` and `TF2BOT.OfflineLobbyBots`), not in the Rust patch.
+
 ## Offline Bot v1.2.0 navigation update
 
 - `bp_ort/src/navmesh/navigation.rs`

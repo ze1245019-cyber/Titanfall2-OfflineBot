@@ -4,9 +4,57 @@ global function TF2BOT_OfflineLobbyBots_AfterMapSpawn
 
 const int TF2BOT_LOBBY_TARGET_PLAYERS = 6
 
+array<int> tf2botLobbyPilotOrder = []
+array<int> tf2botLobbyTitanOrder = []
+int tf2botLobbyLoadoutAssigned = 0
+
 void function TF2BOT_OfflineLobbyBots_AfterMapSpawn()
 {
+	if ( GetMapName() == "mp_lobby" )
+	{
+		TF2BOT_OfflineLobbyInitLoadouts()
+		AddCallback_OnClientConnected( TF2BOT_OfflineLobbyAssignLoadout )
+	}
 	thread TF2BOT_OfflineLobbyBots_Run()
+}
+
+void function TF2BOT_OfflineLobbyInitLoadouts()
+{
+	tf2botLobbyPilotOrder = []
+	for ( int i = 0; i < 10; i++ )
+		tf2botLobbyPilotOrder.append( i )
+	for ( int i = tf2botLobbyPilotOrder.len() - 1; i > 0; i-- )
+	{
+		int swap = RandomInt( i + 1 )
+		int value = tf2botLobbyPilotOrder[i]
+		tf2botLobbyPilotOrder[i] = tf2botLobbyPilotOrder[swap]
+		tf2botLobbyPilotOrder[swap] = value
+	}
+
+	tf2botLobbyTitanOrder = []
+	for ( int i = 0; i < 7; i++ )
+		tf2botLobbyTitanOrder.append( i )
+	for ( int i = tf2botLobbyTitanOrder.len() - 1; i > 0; i-- )
+	{
+		int swap = RandomInt( i + 1 )
+		int value = tf2botLobbyTitanOrder[i]
+		tf2botLobbyTitanOrder[i] = tf2botLobbyTitanOrder[swap]
+		tf2botLobbyTitanOrder[swap] = value
+	}
+	tf2botLobbyLoadoutAssigned = 0
+}
+
+void function TF2BOT_OfflineLobbyAssignLoadout( entity player )
+{
+	if ( !player.IsBot() )
+		return
+	if ( tf2botLobbyPilotOrder.len() == 0 || tf2botLobbyTitanOrder.len() == 0 )
+		TF2BOT_OfflineLobbyInitLoadouts()
+
+	int index = tf2botLobbyLoadoutAssigned
+	SetPersistentSpawnLoadoutIndex( player, "pilot", tf2botLobbyPilotOrder[index % tf2botLobbyPilotOrder.len()] )
+	SetPersistentSpawnLoadoutIndex( player, "titan", tf2botLobbyTitanOrder[index % tf2botLobbyTitanOrder.len()] )
+	tf2botLobbyLoadoutAssigned++
 }
 
 void function TF2BOT_OfflineLobbyBots_Run()

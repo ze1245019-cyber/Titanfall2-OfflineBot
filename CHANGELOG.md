@@ -1,5 +1,16 @@
 # Changelog
 
+## Offline Bot v1.3.0
+
+- P0 navigation diagnostics: added `bot_nav_debug` convar (0 off, 1 per-bot events, 2 verbose), `TF2BOT_NAV_DEBUG` environment default and per-bot event logs for stuck, repath, side avoidance, target blacklist, path failure, jump type, lookahead and map reset.
+- Added `TF2BOT_Offline\tools\NavBenchmark.ps1`: starts a specified map, waits for the new match to reach Playing, samples navigation events/stats, stops the environment and writes a text report.
+- Fixed jump-node progress starvation: popping a jump node no longer resets the route-progress timer, so repeated path regeneration cannot hide a stuck bot.
+- Random per-match Pilot loadouts: first 20 bots get unique primary weapons from a shuffled deck; secondary, sidearm, ordnance, two passive slots, suit, race and titan class are randomized; a signature check prevents identical complete Pilot loadouts. Lobby bots get shuffled pilot/titan slots.
+- Fixed random loadout validation: passive skills are selected from their correct slots, avoiding `Invalid Loadout Property` and `#RESETTING_LOADOUT` bot disconnects.
+- Titan AI: Titan bots prioritize visible enemy Titans over pilots, hold class-specific combat distances and backpedal when targets get too close, dodge on a cooldown instead of every four frames, and use corrected horizontal distance checks for melee and titan mounting.
+- Fixed a family of AI distance bugs where horizontal squared distance was computed as `dx² * dy²` instead of `dx² + dy²`.
+- Verified random loadouts across 11 bots (no repeated primary weapons), no invalid-loadout resets, and navigation event logging in an offline TDM benchmark.
+
 ## Offline Bot v1.2.0
 
 - Navigation follower now uses native navmesh paths with walkable-segment lookahead, engine trace validation and progress-based waypoint tracking.

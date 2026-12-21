@@ -1,7 +1,36 @@
 diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_combat.rs
 --- a/bp_ort/src/bots/cmds/basic_combat.rs
 +++ b/bp_ort/src/bots/cmds/basic_combat.rs
-@@ -78,7 +78,12 @@
+@@ -8,7 +8,7 @@
+     prelude::{EngineToken, *},
+ };
+ use shared::{
+-    classes::get_player_titan_class,
++    classes::{TitanClass as TC, get_player_titan_class},
+     utils::{get_player_index, nudge_type},
+ };
+ use std::{cell::UnsafeCell, sync::atomic::Ordering};
+@@ -59,6 +59,11 @@
+     let origin = unsafe { *player.get_origin(v) };
+     let team = player.m_iTeamNum;
+     let is_titan = unsafe { (helper.sv_funcs.is_titan)(nudge_type::<&CBaseEntity>(player)) };
++    let own_titan_class = if is_titan {
++        get_player_titan_class(player).unwrap_or_default()
++    } else {
++        TC::Ion
++    };
+ 
+     let target = unsafe {
+         find_player_in_view(
+@@ -68,6 +73,7 @@
+             helper,
+             None,
+             None,
++            is_titan,
+             // disabled for now since it doesn't actually help instead it makes them worse
+             // Some(player.player_index.copy_inner()),
+             // Some(shared.reserved_targets.as_ref()),
+@@ -78,7 +84,12 @@
                  &origin,
                  enemy_player_iterator(team, helper).chain(enemy_titan_iterator(helper, team)),
              )
@@ -15,7 +44,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
              .map(|(_, player)| player)
              .map(|player| ((*player.get_origin(v), player), false))
          })
-@@ -92,6 +97,7 @@
+@@ -92,6 +103,7 @@
                  path_to_target(
                      &mut cmd,
                      local_data,
@@ -23,7 +52,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                      origin,
                      unsafe { *pet_titan.get_origin(v) },
                      local_data.should_recalculate_path,
-@@ -101,6 +107,7 @@
+@@ -101,6 +113,7 @@
                  && path_to_target(
                      &mut cmd,
                      local_data,
@@ -31,7 +60,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                      origin,
                      *target_pos,
                      local_data.last_target_index != get_player_index(target)
-@@ -119,6 +126,7 @@
+@@ -119,6 +132,7 @@
              _ = path_to_target(
                  &mut cmd,
                  local_data,
@@ -39,7 +68,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                  origin,
                  local_data.target_pos,
                  local_data.should_recalculate_path,
-@@ -132,8 +140,8 @@
+@@ -132,8 +146,8 @@
              // check if team members are dead
                  if get_net_var(player, c"batteryCount", 191, helper.sv_funcs).unwrap_or(0) > 0{
                      local_data.approach_range = Some(70.);
@@ -50,7 +79,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                      local_data.approach_range = Some(-20.);
                      (battery, None)
                  } else if let Some(((target_pos, target), _)) = target {
-@@ -149,12 +157,13 @@
+@@ -149,12 +163,13 @@
                      result
                  } else {
                      local_data.approach_range = Some(200.);
@@ -65,7 +94,7 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                  origin,
                  new_target_pos,
                  should_recaculate.unwrap_or_else(|| local_data.target_pos != new_target_pos)
-@@ -213,6 +222,7 @@
+@@ -213,6 +228,7 @@
              _ = path_to_target(
                  &mut cmd,
                  local_data,
@@ -73,11 +102,102 @@ diff --git a/bp_ort/src/bots/cmds/basic_combat.rs b/bp_ort/src/bots/cmds/basic_c
                  origin,
                  new_target_pos,
                  should_recaculate.unwrap_or_else(|| local_data.target_pos != new_target_pos)
-@@ -499,23 +509,33 @@
+@@ -318,7 +334,7 @@
+ 
+                 let (dis, ent) = view_rate(helper, titan_pos, origin, player, true);
+                 if dis >= 1.0 || ent == std::ptr::from_ref(titan) {
+-                    if (origin.x - titan_pos.x).powi(2) * (origin.y - titan_pos.y).powi(2) < 81000.
++                    if (origin.x - titan_pos.x).powi(2) + (origin.y - titan_pos.y).powi(2) < 81000.
+                         && (helper.globals.frameCount / 2 % 4 != 0)
+                     {
+                         cmd.world_view_angles = look_at(origin, titan_pos);
+@@ -334,6 +350,27 @@
+ 
+         let enemy_is_titan =
+             unsafe { (helper.sv_funcs.is_titan)(nudge_type::<&mut CBaseEntity>(target_player)) };
++
++        // Titan range control: brawlers close the gap, long-range chassis
++        // hold their preferred distance and backpedal when a target gets too
++        // close. Pilots keep the original straightforward push behavior.
++        if is_titan && should_shoot {
++            let desired_range = titan_engagement_range(own_titan_class, enemy_is_titan);
++            let target_distance = distance(origin, target);
++            if target_distance > desired_range + 90. {
++                cmd.move_ = Vector3::new(1., 0., 0.);
++                cmd.buttons |= Action::Forward as u32 | Action::Speed as u32;
++                cmd.buttons &= !(Action::Back as u32 | Action::Walk as u32);
++            } else if target_distance < desired_range - 90. {
++                cmd.move_ = Vector3::new(-1., 0., 0.);
++                cmd.buttons |= Action::Back as u32 | Action::Speed as u32;
++                cmd.buttons &= !(Action::Forward as u32 | Action::Walk as u32);
++            } else {
++                cmd.move_ = Vector3::ZERO;
++                cmd.buttons &=
++                    !(Action::Forward as u32 | Action::Back as u32 | Action::Walk as u32);
++            }
++        }
+ 
+         if should_shoot || sim_type == 5 || sim_type == 4 {
+             // for some reason this makes the game freeze later in the frame????
+@@ -387,18 +424,16 @@
+             local_data.spread_offset = local_data.spread.len();
+         }
+ 
+-        if (!is_titan
+-            && (origin.x - target.x).powi(2) * (origin.y - target.y).powi(2) < 81000.
+-            && (origin.z - target.z).abs() < 50.)
+-            || (is_titan
+-                && (origin.x - target.x).powi(2) * (origin.y - target.y).powi(2) < 850000.
+-                && (origin.z - target.z).abs() < 200.)
+-        {
++        let melee_range = if is_titan { 300. } else { 170. };
++        let vertical_range = if is_titan { 200. } else { 50. };
++        if distance(origin, target) < melee_range && (origin.z - target.z).abs() < vertical_range {
+             cmd.buttons |= Action::Melee as u32;
+         };
+ 
+-        if is_titan && local_data.counter.is_multiple_of(4) {
++        if is_titan && should_shoot && is_timedout(local_data.last_dodge, helper, 1.2)
++        {
+             cmd.buttons |= Action::Dodge as u32;
++            local_data.last_dodge = time(helper);
+         }
+ 
+         match (enemy_is_titan, is_titan) {
+@@ -409,10 +444,7 @@
+         }
+ 
+         if is_titan && should_shoot {
+-            use shared::classes::TitanClass as TC;
+-
+-            // for check titan class every frame
+-            local_data.titan = get_player_titan_class(player).unwrap_or_default();
++            local_data.titan = own_titan_class;
+ 
+             if let TC::Northstar = local_data.titan {
+                 if !should_charge {
+@@ -499,23 +531,50 @@
      cmd
  }
  
 -fn find_closest_battery(pos: Vector3, helper: &CUserCmdHelper) -> Option<Vector3> {
++fn titan_engagement_range(class: TC, target_is_titan: bool) -> f32 {
++    let base = match class {
++        TC::Scorch => 180.,
++        TC::Ronin => 180.,
++        TC::Northstar => 650.,
++        TC::Tone => 500.,
++        TC::Legion => 450.,
++        TC::Ion => 420.,
++        TC::Monarch => 430.,
++    };
++    if target_is_titan {
++        base
++    } else {
++        (base * 0.65).max(150.)
++    }
++}
++
 +fn find_closest_battery(
 +    pos: Vector3,
 +    helper: &CUserCmdHelper,
@@ -260,6 +380,24 @@ diff --git a/bp_ort/src/bots/cmds/mod.rs b/bp_ort/src/bots/cmds/mod.rs
              hardpoint::reset_hardpoint(Some(player), Some(local_data));
  
              CUserCmd::new_empty(&helper)
+@@ -120,7 +126,7 @@
+                 &helper,
+             );
+ 
+-            if ((origin.x - target.x).powi(2) * (origin.y - target.y).powi(2)).sqrt() < 100. {
++            if ((origin.x - target.x).powi(2) + (origin.y - target.y).powi(2)).sqrt() < 100. {
+                 local_data.counter += 1;
+             }
+ 
+@@ -152,7 +158,7 @@
+             );
+ 
+             let distance =
+-                (origin.x - target.x).powi(2) as f64 * (origin.y - target.y).powi(2) as f64;
++                (origin.x - target.x).powi(2) as f64 + (origin.y - target.y).powi(2) as f64;
+ 
+             if distance < 810000. {
+                 cmd.buttons = Action::Melee as u32;
 @@ -216,6 +222,7 @@
              if path_to_target(
                  &mut cmd,
@@ -268,7 +406,15 @@ diff --git a/bp_ort/src/bots/cmds/mod.rs b/bp_ort/src/bots/cmds/mod.rs
                  origin,
                  target,
                  local_data.last_target_index != last_index,
-@@ -274,6 +281,7 @@
+@@ -247,6 +254,7 @@
+                     &helper,
+                     None,
+                     None,
++                    false,
+                 )
+                 .map(|(player, should_shoot)| ((*player.get_origin(&mut v), player), should_shoot))
+             };
+@@ -274,13 +282,14 @@
                  path_to_target(
                      &mut cmd,
                      local_data,
@@ -276,7 +422,15 @@ diff --git a/bp_ort/src/bots/cmds/mod.rs b/bp_ort/src/bots/cmds/mod.rs
                      origin,
                      titan_pos,
                      local_data.should_recalculate_path,
-@@ -302,6 +310,7 @@
+                     &helper,
+                 );
+ 
+-                if (origin.x - titan_pos.x).powi(2) * (origin.y - titan_pos.y).powi(2) < 81000.
++                if (origin.x - titan_pos.x).powi(2) + (origin.y - titan_pos.y).powi(2) < 81000.
+                     && (helper.globals.frameCount / 2 % 4 != 0)
+                 {
+                     cmd.world_view_angles = look_at(origin, titan_pos);
+@@ -302,6 +311,7 @@
              _ = path_to_target(
                  &mut cmd,
                  local_data,
@@ -385,7 +539,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
  
  pub fn look_at(origin: Vector3, target: Vector3) -> Vector3 {
      let diff = target - origin;
-@@ -30,24 +84,170 @@
+@@ -30,24 +84,200 @@
      Vector3::new(-anglex, angley, 0.)
  }
  
@@ -461,6 +615,16 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +    local_data.avoid_until = time(helper) + BOT_AVOID_SECONDS;
 +    local_data.next_obstacle_check = time(helper) + 0.15;
 +    nav_metrics::bump(&nav_metrics::NAV_AVOID_START);
++    nav_metrics::log_nav_event(
++        1,
++        "avoid",
++        local_data.edict,
++        origin,
++        target,
++        None,
++        local_data.avoid_side,
++        0,
++    );
 +}
 +
 +pub fn is_target_blocked(local_data: &BotData, target: Vector3, now: f32) -> bool {
@@ -476,6 +640,16 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +    local_data.blocked_target_until[slot] = now + 4.;
 +    local_data.blocked_target_slot = (slot + 1) % local_data.blocked_target_pos.len();
 +    nav_metrics::bump(&nav_metrics::NAV_TARGET_BLOCKED);
++    nav_metrics::log_nav_event(
++        1,
++        "target_blocked",
++        local_data.edict,
++        target,
++        target,
++        None,
++        0.,
++        0,
++    );
 +}
 +
  pub fn path_to_target(
@@ -511,6 +685,16 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +        local_data.last_move_origin = origin;
 +        local_data.path_progress_time = now;
 +        local_data.waypoint_best_distance = f32::MAX;
++        nav_metrics::log_nav_event(
++            1,
++            "map_reset",
++            local_data.edict,
++            origin,
++            target_pos,
++            None,
++            0.,
++            0,
++        );
 +    }
 +    if local_data.last_path_tick > 0.0 && now - local_data.last_path_tick > 0.5 {
 +        // The bot was fighting, dead, or otherwise not following a path.
@@ -557,7 +741,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
          return false;
      }
  
-@@ -72,24 +272,36 @@
+@@ -72,24 +302,46 @@
          .unwrap_or(true)
          || nav.path_points.is_empty()
      {
@@ -582,6 +766,16 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 -            log::warn!("navigation pathing failed stuck somewhere probably! {err}");
 -            try_avoid_obstacle(cmd, local_data, helper);
 +            log::debug!("navigation pathing failed: {err}");
++            nav_metrics::log_nav_event(
++                2,
++                "path_fail",
++                local_data.edict,
++                origin,
++                target_pos,
++                None,
++                0.,
++                nav.path_points.len(),
++            );
 +            block_target(local_data, target_pos, now);
 +            if now >= local_data.avoid_until {
 +                begin_avoid(local_data, helper, player, origin, target_pos);
@@ -600,7 +794,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
      }
  
      if nav
-@@ -98,42 +310,191 @@
+@@ -98,42 +350,233 @@
          .unwrap_or(true)
          || nav.path_points.is_empty()
      {
@@ -638,9 +832,21 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +        local_data.next_target_pos = point;
 +        local_data.next_path_jump = jump;
 +        local_data.waypoint_best_distance = f32::MAX;
-+        local_data.path_progress_time = now;
 +        if jump.is_some() {
 +            nav_metrics::bump(&nav_metrics::NAV_JUMP_TAGGED);
++            if now - local_data.last_jump_log_time >= 0.25 {
++                local_data.last_jump_log_time = now;
++                nav_metrics::log_nav_event(
++                    2,
++                    "jump_node",
++                    local_data.edict,
++                    origin,
++                    point,
++                    jump,
++                    0.,
++                    nav.path_points.len(),
++                );
++            }
 +        }
 +        if distance(point, origin) > BOT_PATH_NODE_RANGE {
 +            break;
@@ -686,6 +892,16 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +            local_data.waypoint_best_distance = f32::MAX;
 +            local_data.path_progress_time = now;
 +            nav_metrics::bump(&nav_metrics::NAV_LOOKAHEAD_SKIP);
++            nav_metrics::log_nav_event(
++                2,
++                "lookahead",
++                local_data.edict,
++                origin,
++                point,
++                jump,
++                0.,
++                nav.path_points.len(),
++            );
 +            if jump.is_some() {
 +                break;
 +            }
@@ -742,7 +958,27 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 +    if now - local_data.path_progress_time >= BOT_STUCK_PROGRESS_SECONDS {
 +        nav_metrics::bump(&nav_metrics::NAV_PROGRESS_STUCK);
 +        nav_metrics::bump(&nav_metrics::NAV_STUCK_RESET);
++        nav_metrics::log_nav_event(
++            1,
++            "progress_stuck",
++            local_data.edict,
++            origin,
++            local_data.next_target_pos,
++            local_data.next_path_jump,
++            local_data.avoid_side,
++            nav.path_points.len(),
++        );
 +        nav.clear_path();
++        nav_metrics::log_nav_event(
++            1,
++            "repath",
++            local_data.edict,
++            origin,
++            target_pos,
++            None,
++            local_data.avoid_side,
++            0,
++        );
 +        local_data.next_target_pos = origin;
 +        local_data.next_path_jump = None;
 +        local_data.waypoint_best_distance = f32::MAX;
@@ -815,7 +1051,30 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
  
      true
  }
-@@ -212,7 +573,7 @@
+@@ -151,6 +594,7 @@
+     helper: &'a CUserCmdHelper,
+     player_index: Option<u32>,
+     targets_locks: Option<&[(f32, u32)]>,
++    prefer_titans: bool,
+ ) -> Option<(&'a mut CPlayer, bool)> {
+     const BOT_VIEW: f32 = 270_f32;
+     let mut v = Vector3::ZERO;
+@@ -166,7 +610,13 @@
+             .map(|(target, player)| (target, player, distance(target, pos)))
+             .filter(|(_, _, dis)| *dis <= BOT_VISON_RANGE)
+             .collect::<Vec<(Vector3, &mut CPlayer, f32)>>();
+-        possible_targets.sort_by(|(_, _, dis1), (_, _, dis2)| dis1.total_cmp(dis2));
++        possible_targets.sort_by(|(_, target1, dis1), (_, target2, dis2)| {
++            let titan1 = prefer_titans
++                && (helper.sv_funcs.is_titan)(nudge_type::<&CBaseEntity>(*target1));
++            let titan2 = prefer_titans
++                && (helper.sv_funcs.is_titan)(nudge_type::<&CBaseEntity>(*target2));
++            (!titan1).cmp(&(!titan2)).then(dis1.total_cmp(dis2))
++        });
+ 
+         possible_targets
+             .into_iter()
+@@ -212,7 +662,7 @@
      helper: &'a CUserCmdHelper,
  ) -> Option<&'a mut CPlayer> {
      distance_iterator(&pos, enemy_player_iterator(team, helper))
@@ -824,7 +1083,7 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
          .map(|(_, player)| player)
  }
  
-@@ -365,26 +726,38 @@
+@@ -365,26 +815,38 @@
      }
  }
  
@@ -886,15 +1145,24 @@ diff --git a/bp_ort/src/bots/cmds_utils.rs b/bp_ort/src/bots/cmds_utils.rs
 diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
 --- a/bp_ort/src/bots/mod.rs
 +++ b/bp_ort/src/bots/mod.rs
-@@ -81,7 +81,6 @@
+@@ -63,6 +63,7 @@
+ static CLAN_TAG_CONVAR: OnceCell<ConVarStruct> = OnceCell::new();
+ pub static SIMULATE_TYPE_CONVAR: OnceCell<ConVarStruct> = OnceCell::new();
+ pub static UWUFY_CONVAR: OnceCell<ConVarStruct> = OnceCell::new();
++static NAV_DEBUG_CONVAR: OnceCell<ConVarStruct> = OnceCell::new();
+ 
+ pub static AIM_PENALTY_VALUE: AtomicI32 = AtomicI32::new(100);
+ 
+@@ -81,7 +82,7 @@
      counter: u32,
      nav_query: Option<Navigation>,
      next_target_pos: Vector3,
 -    last_time_node_reached: f32,
++    last_dodge: f32,
      jump_delay: f32,
      jump_delay_obstacle: f32,
      jump_hold: u32,
-@@ -97,6 +96,21 @@
+@@ -97,6 +98,22 @@
      spread_offset: usize,
      patrol_target: Option<Vector3>,
      last_moved_from_cap: f32,
@@ -908,6 +1176,7 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
 +    next_obstacle_check: f32,
 +    next_lookahead_time: f32,
 +    last_path_tick: f32,
++    last_jump_log_time: f32,
 +    blocked_target_pos: [Vector3; 4],
 +    blocked_target_until: [f32; 4],
 +    blocked_target_slot: usize,
@@ -916,7 +1185,36 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
  }
  
  #[derive(Debug)]
-@@ -590,29 +604,32 @@
+@@ -352,6 +369,28 @@
+             .expect("failed to register the bot_uwufy convar"),
+         );
+ 
++        let nav_debug_default = std::env::var("TF2BOT_NAV_DEBUG")
++            .ok()
++            .and_then(|value| value.parse::<i32>().ok())
++            .unwrap_or(0)
++            .clamp(0, 2)
++            .to_string();
++        let nav_debug_convar = ConVarStruct::try_new(
++            &ConVarRegister {
++                callback: Some(nav_debug_changed),
++                ..ConVarRegister::mandatory(
++                    "bot_nav_debug",
++                    nav_debug_default.as_str(),
++                    FCVAR_GAMEDLL as i32,
++                    "bot navigation logging: 0=off, 1=per-bot events, 2=verbose route events",
++                )
++            },
++            token,
++        )
++        .expect("failed to register the bot_nav_debug convar");
++        crate::navmesh::metrics::set_nav_debug_level(nav_debug_convar.get_value_i32());
++        _ = NAV_DEBUG_CONVAR.set(nav_debug_convar);
++
+         _ = engine.register_concommand_with_completion(
+             "bot_spawn",
+             spawn_fake_player_command,
+@@ -590,29 +629,32 @@
  }
  
  fn choose_team_ffa(max_teams: u32) -> i32 {
@@ -969,12 +1267,29 @@ diff --git a/bp_ort/src/bots/mod.rs b/bp_ort/src/bots/mod.rs
  }
  
  fn choose_team() -> i32 {
+@@ -637,6 +679,15 @@
+     let mut clan_tag = PLUGIN.wait().bots.clang_tag.lock();
+     *clan_tag = new_clan_tag;
+ }
++#[rrplug::convar]
++fn nav_debug_changed() {
++    let level = match NAV_DEBUG_CONVAR.get() {
++        Some(convar) => convar.get_value_i32(),
++        None => 0,
++    };
++    crate::navmesh::metrics::set_nav_debug_level(level);
++}
++
+ #[rrplug::convar]
+ fn aim_penalty_changed() -> Option<()> {
+     AIM_PENALTY_VALUE.store(
 diff --git a/bp_ort/src/navmesh/metrics.rs b/bp_ort/src/navmesh/metrics.rs
 new file mode 100644
 --- /dev/null
 +++ b/bp_ort/src/navmesh/metrics.rs
-@@ -0,0 +1,116 @@
-+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+@@ -0,0 +1,159 @@
++use std::sync::atomic::{AtomicI32, AtomicU32, AtomicU64, Ordering};
++use rrplug::high::vector::Vector3;
 +
 +macro_rules! counter {
 +    ($name:ident) => {
@@ -1017,6 +1332,48 @@ new file mode 100644
 +}
 +
 +static LAST_SUMMARY: AtomicU32 = AtomicU32::new(0);
++static NAV_DEBUG_LEVEL: AtomicI32 = AtomicI32::new(0);
++
++pub fn set_nav_debug_level(level: i32) {
++    NAV_DEBUG_LEVEL.store(level.clamp(0, 2), Ordering::Relaxed);
++}
++
++pub fn nav_debug_level() -> i32 {
++    NAV_DEBUG_LEVEL.load(Ordering::Relaxed)
++}
++
++/// Per-bot navigation event log. `level` 1 is enabled by `bot_nav_debug 1`;
++/// level 2 adds verbose route/jump events. The convar defaults to the
++/// `TF2BOT_NAV_DEBUG` environment variable so benchmark scripts can enable it
++/// without changing the launch arguments.
++pub fn log_nav_event(
++    level: i32,
++    event: &str,
++    edict: u16,
++    pos: Vector3,
++    target: Vector3,
++    jump: Option<u8>,
++    side: f32,
++    nodes: usize,
++) {
++    if nav_debug_level() < level {
++        return;
++    }
++    log::info!(
++        "nav event: bot={} event={} pos=({:.0},{:.0},{:.0}) target=({:.0},{:.0},{:.0}) jump={:?} side={:.1} nodes={}",
++        edict,
++        event,
++        pos.x,
++        pos.y,
++        pos.z,
++        target.x,
++        target.y,
++        target.z,
++        jump,
++        side,
++        nodes
++    );
++}
 +
 +pub fn bump(counter: &AtomicU64) {
 +    counter.fetch_add(1, Ordering::Relaxed);

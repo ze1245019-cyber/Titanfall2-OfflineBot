@@ -18,6 +18,71 @@ struct
 	array<float> jumpUntil
 } tf2botMovementState
 
+array<string> tf2botPilotPrimaryDeck = []
+array<string> tf2botUsedPilotSignatures = []
+array<int> tf2botTitanOrder = []
+int tf2botLoadoutAssigned = 0
+
+void function TF2BOT_OfflineShuffleInts( array<int> values )
+{
+	for ( int i = values.len() - 1; i > 0; i-- )
+	{
+		int swap = RandomInt( i + 1 )
+		int value = values[i]
+		values[i] = values[swap]
+		values[swap] = value
+	}
+}
+
+void function TF2BOT_OfflineShuffleStrings( array<string> values )
+{
+	for ( int i = values.len() - 1; i > 0; i-- )
+	{
+		int swap = RandomInt( i + 1 )
+		string value = values[i]
+		values[i] = values[swap]
+		values[swap] = value
+	}
+}
+
+void function TF2BOT_OfflineResetLoadoutState()
+{
+	// Every match gets a fresh shuffle. The first 20 bots receive different
+	// primary weapons; secondary, sidearm, ordnance, passives, suit and titan
+	// are randomized independently, and a signature check prevents identical
+	// complete pilot loadouts even if replacement bots connect.
+	tf2botPilotPrimaryDeck = [
+		"mp_weapon_r97",
+		"mp_weapon_alternator_smg",
+		"mp_weapon_car",
+		"mp_weapon_hemlok_smg",
+		"mp_weapon_lmg",
+		"mp_weapon_lstar",
+		"mp_weapon_esaw",
+		"mp_weapon_rspn101",
+		"mp_weapon_vinson",
+		"mp_weapon_hemlok",
+		"mp_weapon_g2",
+		"mp_weapon_shotgun",
+		"mp_weapon_mastiff",
+		"mp_weapon_dmr",
+		"mp_weapon_doubletake",
+		"mp_weapon_sniper",
+		"mp_weapon_epg",
+		"mp_weapon_smr",
+		"mp_weapon_pulse_lmg",
+		"mp_weapon_softball"
+	]
+	TF2BOT_OfflineShuffleStrings( tf2botPilotPrimaryDeck )
+
+	tf2botUsedPilotSignatures = []
+	tf2botLoadoutAssigned = 0
+	tf2botTitanOrder = []
+	for ( int i = 0; i < 7; i++ )
+		tf2botTitanOrder.append( i )
+	TF2BOT_OfflineShuffleInts( tf2botTitanOrder )
+}
+
 void function TF2BOT_OfflineDelayedBots_AfterMapSpawn()
 {
 	thread TF2BOT_OfflineDelayedBots_Enable()
@@ -31,9 +96,10 @@ void function TF2BOT_OfflineDelayedBots_Enable()
 	if ( GetMapName() == "mp_lobby" )
 		return
 
-	// Give every bot a different active pilot/titan loadout. The game ships
-	// 10 pilot and 7 titan default loadouts; distributing the spawn index
-	// makes bots use different weapons, equipment and titan chassis.
+	TF2BOT_OfflineResetLoadoutState()
+
+	// Give every bot a unique, randomly generated pilot loadout and a random
+	// titan chassis. Each match reshuffles the pools.
 	AddCallback_OnClientConnected( TF2BOT_OfflineAssignBotLoadout )
 
 	// Keep bp-ort from auto-spawning bots while the map is loading. For FFA
@@ -284,18 +350,116 @@ void function TF2BOT_OfflineAssignBotLoadout( entity player )
 	if ( !player.IsBot() )
 		return
 
-	int index = player.GetPlayerIndex()
-	int pilotIndex = ( index * 3 + 1 ) % 10
-	int titanIndex = ( index * 5 + 2 ) % 7
-	SetPersistentSpawnLoadoutIndex( player, "pilot", pilotIndex )
+	if ( tf2botPilotPrimaryDeck.len() == 0 || tf2botTitanOrder.len() == 0 )
+		TF2BOT_OfflineResetLoadoutState()
+
+	array<string> secondaries = [
+		"mp_weapon_defender",
+		"mp_weapon_mgl",
+		"mp_weapon_arc_launcher",
+		"mp_weapon_rocket_launcher"
+	]
+	array<string> sidearms = [
+		"mp_weapon_autopistol",
+		"mp_weapon_semipistol",
+		"mp_weapon_wingman"
+	]
+	array<string> ordnancePool = [
+		"mp_weapon_frag_grenade",
+		"mp_weapon_grenade_emp",
+		"mp_weapon_thermite_grenade",
+		"mp_weapon_satchel",
+		"mp_weapon_grenade_gravity"
+	]
+	array<string> passive1Pool = [
+		"pas_power_cell",
+		"pas_fast_health_regen",
+		"pas_fast_embark"
+	]
+	array<string> passive2Pool = [
+		"pas_enemy_death_icons",
+		"pas_wallhang",
+		"pas_stealth_movement"
+	]
+	array<string> suits = [
+		"medium",
+		"grapple",
+		"geist",
+		"nomad",
+		"stalker",
+		"heavy"
+	]
+	array<string> races = [
+		"race_human_male",
+		"race_human_female"
+	]
+
+	int assigned = tf2botLoadoutAssigned
+	int pilotSlot = assigned % 10
+	int titanIndex = tf2botTitanOrder[ assigned % tf2botTitanOrder.len() ]
+	string primary = tf2botPilotPrimaryDeck[ assigned % tf2botPilotPrimaryDeck.len() ]
+
+	string secondary = ""
+	string sidearm = ""
+	string ordnance = ""
+	string passive1 = ""
+	string passive2 = ""
+	string suit = ""
+	string race = ""
+	string signature = ""
+	for ( int attempt = 0; attempt < 32; attempt++ )
+	{
+		secondary = secondaries[ RandomInt( secondaries.len() ) ]
+		sidearm = sidearms[ RandomInt( sidearms.len() ) ]
+		ordnance = ordnancePool[ RandomInt( ordnancePool.len() ) ]
+		passive1 = passive1Pool[ RandomInt( passive1Pool.len() ) ]
+		passive2 = passive2Pool[ RandomInt( passive2Pool.len() ) ]
+		while ( passive2 == passive1 )
+			passive2 = passive2Pool[ RandomInt( passive2Pool.len() ) ]
+		suit = suits[ RandomInt( suits.len() ) ]
+		race = races[ RandomInt( races.len() ) ]
+
+		signature = primary + "|" + secondary + "|" + sidearm + "|" + ordnance + "|" + passive1 + "|" + passive2 + "|" + suit
+		if ( !tf2botUsedPilotSignatures.contains( signature ) )
+			break
+	}
+	tf2botUsedPilotSignatures.append( signature )
+
+	string prefix = "pilotLoadouts[" + pilotSlot + "]."
+	player.SetPersistentVar( prefix + "primary", primary )
+	player.SetPersistentVar( prefix + "primaryAttachment", "" )
+	player.SetPersistentVar( prefix + "primaryMod1", "" )
+	player.SetPersistentVar( prefix + "primaryMod2", "" )
+	player.SetPersistentVar( prefix + "primaryMod3", "" )
+	player.SetPersistentVar( prefix + "secondary", secondary )
+	player.SetPersistentVar( prefix + "secondaryMod1", "" )
+	player.SetPersistentVar( prefix + "secondaryMod2", "" )
+	player.SetPersistentVar( prefix + "secondaryMod3", "" )
+	player.SetPersistentVar( prefix + "weapon3", sidearm )
+	player.SetPersistentVar( prefix + "weapon3Mod1", "" )
+	player.SetPersistentVar( prefix + "weapon3Mod2", "" )
+	player.SetPersistentVar( prefix + "weapon3Mod3", "" )
+	player.SetPersistentVar( prefix + "ordnance", ordnance )
+	player.SetPersistentVar( prefix + "passive1", passive1 )
+	player.SetPersistentVar( prefix + "passive2", passive2 )
+	player.SetPersistentVar( prefix + "suit", suit )
+	player.SetPersistentVar( prefix + "race", race )
+
+	SetPersistentSpawnLoadoutIndex( player, "pilot", pilotSlot )
 	SetPersistentSpawnLoadoutIndex( player, "titan", titanIndex )
+	tf2botLoadoutAssigned++
 
 	printt(
 		"TF2BOT bot loadout assigned",
 		player,
-		"pilot", pilotIndex,
-		player.GetPersistentVar( "pilotLoadouts[" + pilotIndex + "].primary" ),
+		"pilotSlot", pilotSlot,
+		"primary", primary,
+		"secondary", secondary,
+		"sidearm", sidearm,
+		"ordnance", ordnance,
+		"passive", passive1, passive2,
+		"suit", suit,
 		"titan", titanIndex,
-		player.GetPersistentVar( "titanLoadouts[" + titanIndex + "].titanClass" )
+		"readbackPrimary", player.GetPersistentVar( prefix + "primary" )
 	)
 }
